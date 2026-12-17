@@ -85,8 +85,12 @@ abstract final class AppTheme {
         backgroundColor: colors.surface,
         indicatorColor: colors.primary,
         selectedIconTheme: IconThemeData(color: colors.onPrimary),
+        // The label sits beside the indicator pill, on the rail
+        // surface -- not on the indigo -- so it takes the indigo
+        // itself (visible on the surface in both themes), while
+        // the icon inside the pill keeps onPrimary.
         selectedLabelTextStyle: TextStyle(
-          color: colors.onPrimary,
+          color: colors.primary,
           fontWeight: FontWeight.w600,
         ),
         unselectedIconTheme: IconThemeData(color: colors.textSecondary),
