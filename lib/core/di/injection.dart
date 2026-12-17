@@ -9,6 +9,14 @@ import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/orders/data/datasources/supabase_orders_data_source.dart';
+import 'package:matjary_admin/features/orders/data/repositories/orders_repository_impl.dart';
+import 'package:matjary_admin/features/orders/domain/repositories/orders_repository.dart';
+import 'package:matjary_admin/features/orders/domain/usecases/get_order_details.dart';
+import 'package:matjary_admin/features/orders/domain/usecases/get_orders.dart';
+import 'package:matjary_admin/features/orders/domain/usecases/update_order_status.dart';
+import 'package:matjary_admin/features/orders/presentation/cubit/order_details_cubit.dart';
+import 'package:matjary_admin/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:matjary_admin/features/overview/data/datasources/supabase_overview_data_source.dart';
 import 'package:matjary_admin/features/overview/data/repositories/overview_repository_impl.dart';
 import 'package:matjary_admin/features/overview/domain/repositories/overview_repository.dart';
@@ -49,6 +57,22 @@ Future<void> configureDependencies({
   // Factory: a fresh cubit (and fresh numbers) on every visit.
   getIt.registerFactory<OverviewCubit>(
     () => OverviewCubit(getOverview: GetOverview(getIt<OverviewRepository>())),
+  );
+
+  getIt.registerSingleton<OrdersRepository>(
+    OrdersRepositoryImpl(
+      supabaseClient == null ? null : SupabaseOrdersDataSource(supabaseClient),
+    ),
+  );
+  getIt.registerFactory<OrdersCubit>(
+    () => OrdersCubit(getOrders: GetOrders(getIt<OrdersRepository>())),
+  );
+  getIt.registerFactoryParam<OrderDetailsCubit, String, void>(
+    (orderId, _) => OrderDetailsCubit(
+      orderId: orderId,
+      getOrderDetails: GetOrderDetails(getIt<OrdersRepository>()),
+      updateOrderStatus: UpdateOrderStatus(getIt<OrdersRepository>()),
+    ),
   );
 
   getIt.registerSingleton<AuthCubit>(

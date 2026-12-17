@@ -42,7 +42,7 @@ class _LoginPageState extends State<LoginPage> {
       InvalidCredentialsFailure() => l10n.invalidCredentials,
       NetworkFailure() => l10n.networkError,
       NotConfiguredFailure() => l10n.notConfiguredError,
-      UnexpectedFailure() => l10n.genericError,
+      _ => l10n.genericError,
     };
   }
 

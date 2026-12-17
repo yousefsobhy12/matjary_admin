@@ -12,6 +12,10 @@ import 'package:matjary_admin/features/auth/presentation/pages/login_page.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/not_authorized_page.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/setup_required_page.dart';
 import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubit.dart';
+import 'package:matjary_admin/features/orders/presentation/cubit/order_details_cubit.dart';
+import 'package:matjary_admin/features/orders/presentation/cubit/orders_cubit.dart';
+import 'package:matjary_admin/features/orders/presentation/pages/order_details_page.dart';
+import 'package:matjary_admin/features/orders/presentation/pages/orders_page.dart';
 import 'package:matjary_admin/features/overview/presentation/pages/overview_page.dart';
 import 'package:matjary_admin/features/shell/presentation/pages/admin_shell_page.dart';
 import 'package:matjary_admin/features/shell/presentation/pages/placeholder_page.dart';
@@ -71,10 +75,21 @@ GoRouter createAppRouter(AuthCubit authCubit) {
           ),
           GoRoute(
             path: AppRoutes.orders,
-            builder: (context, state) => PlaceholderPage(
-              title: AppLocalizations.of(context).orders,
-              icon: Icons.receipt_long_outlined,
+            builder: (context, state) => BlocProvider<OrdersCubit>(
+              create: (_) => getIt<OrdersCubit>()..load(),
+              child: const OrdersPage(),
             ),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => BlocProvider<OrderDetailsCubit>(
+                  create: (_) => getIt<OrderDetailsCubit>(
+                    param1: state.pathParameters['id']!,
+                  )..load(),
+                  child: const OrderDetailsPage(),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.products,

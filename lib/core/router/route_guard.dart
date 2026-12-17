@@ -52,8 +52,23 @@ String? resolveRedirect({
           ? null
           : AppRoutes.notAuthorized;
     case AuthStatus.admin:
-      return AppRoutes.shellRoutes.contains(location)
-          ? null
-          : AppRoutes.overview;
+      return isShellLocation(location) ? null : AppRoutes.overview;
   }
+}
+
+/// A shell section or one of its sub-pages (e.g. `/orders/<id>`).
+bool isShellLocation(String location) {
+  return AppRoutes.shellRoutes.any(
+    (route) => location == route || location.startsWith('$route/'),
+  );
+}
+
+/// Sidebar index for a location, matching sub-pages to their
+/// section; -1 outside the shell.
+int shellIndexForLocation(String location) {
+  for (var i = 0; i < AppRoutes.shellRoutes.length; i++) {
+    final route = AppRoutes.shellRoutes[i];
+    if (location == route || location.startsWith('$route/')) return i;
+  }
+  return -1;
 }

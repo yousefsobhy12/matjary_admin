@@ -295,7 +295,7 @@ class StatusBreakdown extends StatelessWidget {
   }
 }
 
-/// The most recent orders; tapping one opens the orders section.
+/// The most recent orders; tapping one opens its details page.
 class LatestOrdersList extends StatelessWidget {
   const LatestOrdersList({
     super.key,
@@ -304,7 +304,9 @@ class LatestOrdersList extends StatelessWidget {
   });
 
   final List<LatestOrder> orders;
-  final VoidCallback onTap;
+
+  /// Called with the tapped order (opens its details page).
+  final ValueChanged<LatestOrder> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +327,7 @@ class LatestOrdersList extends StatelessWidget {
         for (var i = 0; i < orders.length; i++) ...[
           if (i > 0) Divider(height: 1, color: colors.surfaceMuted),
           InkWell(
-            onTap: onTap,
+            onTap: () => onTap(orders[i]),
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),

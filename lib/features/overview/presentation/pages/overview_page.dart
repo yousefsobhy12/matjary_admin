@@ -205,7 +205,7 @@ class _OverviewContent extends StatelessWidget {
               title: l10n.latestOrders,
               child: LatestOrdersList(
                 orders: stats.latestOrders,
-                onTap: () => context.go(AppRoutes.orders),
+                onTap: (order) => context.go('${AppRoutes.orders}/${order.id}'),
               ),
             );
             final sideColumn = Column(

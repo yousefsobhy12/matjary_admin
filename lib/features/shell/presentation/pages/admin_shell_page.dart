@@ -22,7 +22,7 @@ class AdminShellPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final location = GoRouterState.of(context).uri.path;
-    final selectedIndex = AppRoutes.shellRoutes.indexOf(location);
+    final selectedIndex = shellIndexForLocation(location);
     final profile = context
         .select<AuthCubit, AuthState>((cubit) => cubit.state)
         .profile;

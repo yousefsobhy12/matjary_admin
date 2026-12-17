@@ -98,11 +98,59 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @actionCancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get actionCancelOrder;
+
+  /// No description provided for @actionConfirmOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm order'**
+  String get actionConfirmOrder;
+
+  /// No description provided for @actionMarkDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark delivered'**
+  String get actionMarkDelivered;
+
+  /// No description provided for @actionShipOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ship order'**
+  String get actionShipOrder;
+
+  /// No description provided for @actionStartPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Start preparing'**
+  String get actionStartPreparing;
+
+  /// No description provided for @addressNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Address notes'**
+  String get addressNotes;
+
   /// No description provided for @adminAccount.
   ///
   /// In en, this message translates to:
   /// **'Admin account'**
   String get adminAccount;
+
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allStatuses;
+
+  /// No description provided for @apartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartment'**
+  String get apartment;
 
   /// No description provided for @appTitle.
   ///
@@ -116,6 +164,42 @@ abstract class AppLocalizations {
   /// **'Arabic'**
   String get arabic;
 
+  /// No description provided for @awaitingPaymentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This online order has not been paid yet, so it cannot be confirmed from here. Confirmation arrives automatically once payment succeeds.'**
+  String get awaitingPaymentNote;
+
+  /// No description provided for @backToOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to orders'**
+  String get backToOrders;
+
+  /// No description provided for @building.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get building;
+
+  /// No description provided for @cancelOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock goes back and the customer sees the order as cancelled. This cannot be undone.'**
+  String get cancelOrderBody;
+
+  /// No description provided for @cancelOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get cancelOrderTitle;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
   /// No description provided for @comingSoonBody.
   ///
   /// In en, this message translates to:
@@ -128,11 +212,35 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get comingSoonTitle;
 
+  /// No description provided for @confirmCancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel it'**
+  String get confirmCancelOrder;
+
+  /// No description provided for @courier.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier'**
+  String get courier;
+
   /// No description provided for @currencyEgp.
   ///
   /// In en, this message translates to:
   /// **'EGP'**
   String get currencyEgp;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @customerAndAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer and address'**
+  String get customerAndAddress;
 
   /// No description provided for @customers.
   ///
@@ -146,6 +254,18 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get darkMode;
 
+  /// No description provided for @deliveryTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery tracking'**
+  String get deliveryTracking;
+
+  /// No description provided for @discount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discount;
+
   /// No description provided for @email.
   ///
   /// In en, this message translates to:
@@ -158,11 +278,29 @@ abstract class AppLocalizations {
   /// **'English'**
   String get english;
 
+  /// No description provided for @estimatedDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated delivery'**
+  String get estimatedDelivery;
+
+  /// No description provided for @floor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get floor;
+
   /// No description provided for @genericError.
   ///
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get genericError;
+
+  /// No description provided for @governorate.
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get governorate;
 
   /// No description provided for @invalidCredentials.
   ///
@@ -175,6 +313,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid email address.'**
   String get invalidEmail;
+
+  /// No description provided for @invalidTransitionError.
+  ///
+  /// In en, this message translates to:
+  /// **'The order cannot move to that status from where it is now. The page was refreshed.'**
+  String get invalidTransitionError;
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String itemsCount(int count);
+
+  /// No description provided for @keepOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get keepOrder;
 
   /// No description provided for @language.
   ///
@@ -230,11 +386,29 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection and try again.'**
   String get networkError;
 
+  /// No description provided for @noOrdersMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match this filter or search.'**
+  String get noOrdersMatch;
+
   /// No description provided for @noOrdersYet.
   ///
   /// In en, this message translates to:
   /// **'No orders yet. New orders will show up here.'**
   String get noOrdersYet;
+
+  /// No description provided for @noTrackingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracking yet. It starts when the order is confirmed.'**
+  String get noTrackingYet;
+
+  /// No description provided for @notAdminError.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not an admin, so the order was not changed.'**
+  String get notAdminError;
 
   /// No description provided for @notAuthorizedBody.
   ///
@@ -260,6 +434,42 @@ abstract class AppLocalizations {
   /// **'Offers'**
   String get offers;
 
+  /// No description provided for @orderDetailsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this order.'**
+  String get orderDetailsLoadError;
+
+  /// No description provided for @orderItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Order items'**
+  String get orderItems;
+
+  /// No description provided for @orderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This order no longer exists.'**
+  String get orderNotFound;
+
+  /// No description provided for @orderNotPaidError.
+  ///
+  /// In en, this message translates to:
+  /// **'This online order has not been paid yet, so it cannot be confirmed.'**
+  String get orderNotPaidError;
+
+  /// No description provided for @orderNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Order notes'**
+  String get orderNotes;
+
+  /// No description provided for @orderStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Order is now: {status}'**
+  String orderStatusUpdated(String status);
+
   /// No description provided for @orders.
   ///
   /// In en, this message translates to:
@@ -271,6 +481,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Orders by status'**
   String get ordersByStatus;
+
+  /// No description provided for @ordersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the orders.'**
+  String get ordersLoadError;
+
+  /// No description provided for @ordersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every store order, newest first. Open one to move it through confirmation, preparation, shipping and delivery.'**
+  String get ordersSubtitle;
 
   /// No description provided for @ordersToday.
   ///
@@ -314,17 +536,101 @@ abstract class AppLocalizations {
   /// **'Enter your password.'**
   String get passwordRequired;
 
+  /// No description provided for @paymentAndTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment and totals'**
+  String get paymentAndTotals;
+
+  /// No description provided for @paymentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get paymentCancelled;
+
+  /// No description provided for @paymentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentCard;
+
+  /// No description provided for @paymentCashOnDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get paymentCashOnDelivery;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get paymentMethod;
+
+  /// No description provided for @paymentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentPaid;
+
+  /// No description provided for @paymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get paymentPending;
+
+  /// No description provided for @paymentRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get paymentRefunded;
+
+  /// No description provided for @paymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment status'**
+  String get paymentStatus;
+
+  /// No description provided for @paymentWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get paymentWallet;
+
   /// No description provided for @pendingOrders.
   ///
   /// In en, this message translates to:
   /// **'Awaiting confirmation'**
   String get pendingOrders;
 
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
   /// No description provided for @products.
   ///
   /// In en, this message translates to:
   /// **'Products'**
   String get products;
+
+  /// No description provided for @promoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get promoCode;
+
+  /// No description provided for @quantityShort.
+  ///
+  /// In en, this message translates to:
+  /// **'× {count}'**
+  String quantityShort(int count);
 
   /// No description provided for @refresh.
   ///
@@ -356,6 +662,12 @@ abstract class AppLocalizations {
   /// **'Sales today'**
   String get salesToday;
 
+  /// No description provided for @searchOrdersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by customer name or order number'**
+  String get searchOrdersHint;
+
   /// No description provided for @setupBody.
   ///
   /// In en, this message translates to:
@@ -373,6 +685,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shipping'**
   String get shipping;
+
+  /// No description provided for @shippingFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping'**
+  String get shippingFee;
 
   /// No description provided for @signIn.
   ///
@@ -434,11 +752,59 @@ abstract class AppLocalizations {
   /// **'{count} in stock'**
   String stockLeft(int count);
 
+  /// No description provided for @street.
+  ///
+  /// In en, this message translates to:
+  /// **'Street'**
+  String get street;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal;
+
   /// No description provided for @theme.
   ///
   /// In en, this message translates to:
   /// **'Theme'**
   String get theme;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @trackingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get trackingCancelled;
+
+  /// No description provided for @trackingDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get trackingDelivered;
+
+  /// No description provided for @trackingOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier on the way'**
+  String get trackingOnTheWay;
+
+  /// No description provided for @trackingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the store'**
+  String get trackingPending;
+
+  /// No description provided for @trackingPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Being prepared'**
+  String get trackingPreparing;
 }
 
 class _AppLocalizationsDelegate
