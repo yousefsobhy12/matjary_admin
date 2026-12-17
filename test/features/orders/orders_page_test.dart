@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
+import 'package:matjary_admin/core/theme/app_colors.dart';
 import 'package:matjary_admin/core/theme/app_theme.dart';
 import 'package:matjary_admin/features/orders/domain/entities/admin_order.dart';
 import 'package:matjary_admin/features/orders/domain/repositories/orders_repository.dart';
@@ -89,6 +90,13 @@ void main() {
     expect(find.textContaining('بانتظار التأكيد (1)'), findsOneWidget);
     expect(find.textContaining('750'), findsWidgets);
 
+    // The selected filter chip is filled with the brand indigo.
+    final selectedChip = tester
+        .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+        .singleWhere((chip) => chip.selected);
+    expect(selectedChip.selectedColor, AppColors.light.primary);
+    expect(selectedChip.checkmarkColor, AppColors.light.onPrimary);
+
     // Filtering to delivered hides the pending order.
     await tester.tap(find.textContaining('اتسلّم (1)'));
     await tester.pumpAndSettle();
@@ -164,6 +172,23 @@ void main() {
     expect(find.text('الدفع عند الاستلام'), findsWidgets);
     expect(find.text('القاهرة'), findsOneWidget);
     expect(find.text('لسه مفيش تتبع. بيبدأ لما الطلب يتأكد.'), findsOneWidget);
+
+    // Cancel stays outlined, with the confirm button's radius and
+    // an indigo border; its label keeps the error color.
+    final cancelButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'إلغاء الطلب'),
+    );
+    final cancelStyle = cancelButton.style!;
+    final side = cancelStyle.side!.resolve(<WidgetState>{})!;
+    expect(side.color, AppColors.light.primary);
+    expect(side.width, 1.5);
+    final shape =
+        cancelStyle.shape!.resolve(<WidgetState>{})! as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(12));
+    expect(
+      cancelStyle.foregroundColor!.resolve(<WidgetState>{}),
+      AppColors.light.error,
+    );
   });
 
   testWidgets('unpaid online order cannot be confirmed from details', (
