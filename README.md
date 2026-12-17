@@ -7,19 +7,24 @@ customer app + store management.
 
 ## Status
 
-S1 (setup + admin auth) is in place:
+S1 (setup + admin auth) and S2 (overview) are in place:
 
 - Admin sign-in with a route guard: signed-out visitors get the login
   screen, regular customer accounts get a clear not-authorized screen and
   never see the shell, and only an account flagged `is_admin` enters.
 - Sidebar shell (Overview / Orders / Products / Offers / Shipping /
-  Customers) as placeholders, Arabic/English with RTL, light/dark themes
-  in the Matjary indigo identity, persisted language/theme preferences.
+  Customers), Arabic/English with RTL, light/dark themes in the Matjary
+  indigo identity, persisted language/theme preferences.
+- Overview page with live numbers from the shared backend: sales today
+  and this month (cancelled orders excluded), orders today, orders
+  awaiting confirmation, a 14-day sales chart, order counts by status,
+  the latest orders with customer names, and low-stock products
+  (5 or fewer in stock). Read-only; no admin write policies yet.
 - The admin-role migration (below) applied to the shared backend and
   verified live.
 
-Order management, products, offers, shipping and customers land in the
-following sessions.
+Orders, products, offers, shipping and customers are still
+placeholders and land in the following sessions.
 
 ## Stack
 
