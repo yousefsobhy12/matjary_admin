@@ -25,6 +25,29 @@ final class NotConfiguredFailure extends Failure {
   const NotConfiguredFailure();
 }
 
+/// The signed-in account is not an admin (`matjary:not_admin`).
+final class NotAdminFailure extends Failure {
+  const NotAdminFailure();
+}
+
+/// The order cannot move to the requested status from its current
+/// one (`matjary:invalid_order_transition`).
+final class InvalidOrderTransitionFailure extends Failure {
+  const InvalidOrderTransitionFailure();
+}
+
+/// Confirming an online order that has not been paid yet
+/// (`matjary:order_not_paid`); confirmation comes from the payment
+/// webhook, not the dashboard.
+final class OrderNotPaidFailure extends Failure {
+  const OrderNotPaidFailure();
+}
+
+/// No such order (`matjary:order_not_found`).
+final class OrderNotFoundFailure extends Failure {
+  const OrderNotFoundFailure();
+}
+
 /// Anything else; [message] is for logs, never shown raw to the user.
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([this.message]);
