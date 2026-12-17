@@ -7,7 +7,7 @@ customer app + store management.
 
 ## Status
 
-S1 (setup + admin auth) and S2 (overview) are in place:
+S1 (setup + admin auth), S2 (overview) and S3 (orders) are in place:
 
 - Admin sign-in with a route guard: signed-out visitors get the login
   screen, regular customer accounts get a clear not-authorized screen and
@@ -19,12 +19,18 @@ S1 (setup + admin auth) and S2 (overview) are in place:
   and this month (cancelled orders excluded), orders today, orders
   awaiting confirmation, a 14-day sales chart, order counts by status,
   the latest orders with customer names, and low-stock products
-  (5 or fewer in stock). Read-only; no admin write policies yet.
-- The admin-role migration (below) applied to the shared backend and
-  verified live.
+  (5 or fewer in stock).
+- Orders page: the latest 200 orders with status filter chips and
+  search by customer name or order number (client-side), and an order
+  details page (items with images, address snapshot, payment, totals,
+  delivery tracking). Status actions -- confirm, prepare, ship,
+  deliver, cancel -- move the order through the admin RPC below, so
+  the customer's tracking in the Matjary app moves with the dashboard.
+- The admin-role and admin-orders migrations (below) applied to the
+  shared backend and verified live.
 
-Orders, products, offers, shipping and customers are still
-placeholders and land in the following sessions.
+Products, offers, shipping and customers are still placeholders and
+land in the following sessions.
 
 ## Stack
 
@@ -61,16 +67,30 @@ is enforced in Postgres, not by hiding UI:
   `is_admin = true`, because RLS restricts rows, not columns.
 - `public.is_admin()` is a `security definer` helper used by additive
   admin read policies on `profiles`, `addresses`, `orders`,
-  `order_items` and `payments`. Customer own-row policies are untouched;
-  admin write policies arrive with the session that needs them.
+  `order_items`, `payments` and `delivery_tracking`. Customer own-row
+  policies are untouched.
+- Order writes go through one RPC, `admin_update_order_status`
+  (security definer): it refuses non-admins, accepts only the legal
+  transitions (pending -> confirmed -> preparing -> shipped ->
+  delivered, cancel before shipping), refuses to confirm an unpaid
+  online order (only the payment webhook confirms those), restores
+  stock/promo on cancel exactly like the customer's `cancel_order`,
+  and syncs `delivery_tracking` at every step. There is no UPDATE
+  grant on `orders` for any client role. Cancelling a paid order
+  does not issue a refund; that stays a manual store action.
+- The customer app's demo courier simulation
+  (`simulate_courier_step`) no longer moves an order's status: it
+  only nudges the courier pin while the order is shipped, so a
+  customer cannot confirm or deliver their own order.
 
 Backend changes for the dashboard live in `supabase/migrations/` in this
-repo; the backend itself is shared with Matjary. The S1 verification
-script (`supabase/tests/verify_admin_s1.sql`) runs in a rolled-back
-transaction: a customer trying to self-promote via update and via upsert
-must fail, another customer's data must stay invisible, normal profile
-editing must keep working, and an admin must read across customers while
-still being unable to write `is_admin` from a client.
+repo; the backend itself is shared with Matjary. The verification
+scripts (`supabase/tests/verify_admin_s1.sql`,
+`supabase/tests/verify_admin_s3.sql`) run in rolled-back transactions:
+a customer trying to self-promote or to move their own order (admin
+RPC, direct UPDATE, simulation) must fail, illegal transitions and
+confirming an unpaid online order must fail, admin cancel must restore
+stock and promo, and anon must not execute either RPC.
 
 ## First admin bootstrap
 
