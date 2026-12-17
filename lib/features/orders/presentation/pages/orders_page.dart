@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -168,20 +170,19 @@ class _OrdersContent extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            ChoiceChip(
-              label: Text('${l10n.allStatuses} (${state.countFor(null)})'),
+            _FilterChip(
+              label: '${l10n.allStatuses} (${state.countFor(null)})',
               selected: state.statusFilter == null,
-              onSelected: (_) =>
+              onSelected: () =>
                   context.read<OrdersCubit>().setStatusFilter(null),
             ),
             for (final status in OrderStatus.values)
-              ChoiceChip(
-                label: Text(
-                  '${orderStatusLabel(l10n, status)} '
-                  '(${state.countFor(status)})',
-                ),
+              _FilterChip(
+                label:
+                    '${orderStatusLabel(l10n, status)} '
+                    '(${state.countFor(status)})',
                 selected: state.statusFilter == status,
-                onSelected: (_) =>
+                onSelected: () =>
                     context.read<OrdersCubit>().setStatusFilter(status),
               ),
           ],
@@ -208,7 +209,11 @@ class _OrdersContent extends StatelessWidget {
               children: [
                 for (var i = 0; i < visible.length; i++) ...[
                   if (i > 0) Divider(height: 1, color: colors.surfaceMuted),
-                  _OrderRow(order: visible[i]),
+                  _FadeSlideIn(
+                    key: ValueKey(visible[i].id),
+                    index: i,
+                    child: _OrderRow(order: visible[i]),
+                  ),
                 ],
               ],
             ),
@@ -307,6 +312,113 @@ class _OrderRow extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Status filter chip: the selected one is filled with the brand
+/// indigo (theme `chipTheme`), its label cross-fades to the
+/// on-primary color, and the chip color itself animates through
+/// [ChoiceChip]'s built-in transition.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return ChoiceChip(
+      label: AnimatedDefaultTextStyle(
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        style: TextStyle(
+          color: selected ? colors.onPrimary : colors.textPrimary,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        ),
+        child: Text(label),
+      ),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      selectedColor: colors.primary,
+      checkmarkColor: colors.onPrimary,
+      backgroundColor: colors.surface,
+      side: BorderSide(color: selected ? colors.primary : colors.surfaceMuted),
+    );
+  }
+}
+
+/// Gentle staggered entrance for order rows: fade + a short rise,
+/// staggered over the first few rows only so a long list never
+/// feels slow. Honors the platform reduce-motion setting.
+class _FadeSlideIn extends StatefulWidget {
+  const _FadeSlideIn({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<_FadeSlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  Timer? _delay;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller.isAnimating || _controller.isCompleted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+      return;
+    }
+    final stagger = widget.index > 8 ? 8 : widget.index;
+    _delay ??= Timer(Duration(milliseconds: stagger * 45), () {
+      if (mounted) _controller.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curved = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(curved),
+        child: widget.child,
       ),
     );
   }
