@@ -67,12 +67,26 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surface,
+        selectedColor: colors.primary,
+        checkmarkColor: colors.onPrimary,
+        side: BorderSide(color: colors.surfaceMuted),
+      ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: colors.surface,
-        indicatorColor: colors.surfaceMuted,
-        selectedIconTheme: IconThemeData(color: colors.textAccent),
+        indicatorColor: colors.primary,
+        selectedIconTheme: IconThemeData(color: colors.onPrimary),
         selectedLabelTextStyle: TextStyle(
-          color: colors.textAccent,
+          color: colors.onPrimary,
           fontWeight: FontWeight.w600,
         ),
         unselectedIconTheme: IconThemeData(color: colors.textSecondary),
