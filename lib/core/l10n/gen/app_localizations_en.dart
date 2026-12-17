@@ -25,10 +25,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionStartPreparing => 'Start preparing';
 
   @override
+  String get activate => 'Activate';
+
+  @override
+  String get activeProducts => 'Active';
+
+  @override
+  String get addImages => 'Add images';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get addVariant => 'Add variant';
+
+  @override
   String get addressNotes => 'Address notes';
 
   @override
   String get adminAccount => 'Admin account';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get allProducts => 'All';
 
   @override
   String get allStatuses => 'All';
@@ -50,7 +71,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToOrders => 'Back to orders';
 
   @override
+  String get backToProducts => 'Back to products';
+
+  @override
   String get building => 'Building';
+
+  @override
+  String get cancel => 'Cancel';
 
   @override
   String get cancelOrderBody =>
@@ -58,6 +85,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelOrderTitle => 'Cancel this order?';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get categoryRequired => 'Choose a category.';
 
   @override
   String get city => 'City';
@@ -70,7 +103,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoonTitle => 'Coming soon';
 
   @override
+  String get compareAtPrice => 'Price before discount (EGP, optional)';
+
+  @override
+  String get compareAtPriceHint =>
+      'Shown struck through in the app. Leave empty for no discount.';
+
+  @override
+  String get compareMustBeGreater =>
+      'The price before discount must be higher than the price.';
+
+  @override
   String get confirmCancelOrder => 'Yes, cancel it';
+
+  @override
+  String get confirmDeleteProduct => 'Yes, delete it';
 
   @override
   String get courier => 'Courier';
@@ -91,10 +138,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get darkMode => 'Dark';
 
   @override
+  String get deactivate => 'Deactivate';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteImageBody =>
+      'The image file is removed from the store permanently.';
+
+  @override
+  String get deleteImageTitle => 'Delete this image?';
+
+  @override
+  String get deleteProduct => 'Delete product';
+
+  @override
+  String get deleteProductBody =>
+      'The product, its variants and its images are removed permanently, including from customer carts and wishlists. If it has orders, deletion is refused and you can deactivate it instead.';
+
+  @override
+  String get deleteProductTitle => 'Delete this product?';
+
+  @override
+  String get deleteVariant => 'Delete variant';
+
+  @override
+  String get deleteVariantBody =>
+      'The variant is removed permanently, including from customer carts. Past orders keep their snapshot.';
+
+  @override
+  String get deleteVariantTitle => 'Delete this variant?';
+
+  @override
   String get deliveryTracking => 'Delivery tracking';
 
   @override
+  String get descriptionAr => 'Description (Arabic)';
+
+  @override
+  String get descriptionEn => 'Description (English)';
+
+  @override
+  String get discardChanges => 'Discard changes';
+
+  @override
   String get discount => 'Discount';
+
+  @override
+  String get duplicateValueError =>
+      'That slug or SKU is already used by another product. Change the name and try again.';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get editVariant => 'Edit variant';
 
   @override
   String get email => 'Email';
@@ -106,6 +208,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get estimatedDelivery => 'Estimated delivery';
 
   @override
+  String get featured => 'Featured';
+
+  @override
   String get floor => 'Floor';
 
   @override
@@ -115,14 +220,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get governorate => 'Governorate';
 
   @override
+  String get imageCleanupFailed =>
+      'Done, but some image files could not be removed from storage. They no longer show anywhere.';
+
+  @override
+  String get imageDeleted => 'Image deleted.';
+
+  @override
+  String get imageHint =>
+      'JPG, PNG or WebP, up to 2 MB each. The first image is the main one in the app.';
+
+  @override
+  String get imageTooLarge =>
+      'One of the images is larger than 2 MB and was not uploaded.';
+
+  @override
+  String get images => 'Images';
+
+  @override
+  String get imagesUploaded => 'Images uploaded.';
+
+  @override
+  String get inactiveProducts => 'Inactive';
+
+  @override
   String get invalidCredentials => 'Email or password is incorrect.';
 
   @override
   String get invalidEmail => 'Enter a valid email address.';
 
   @override
+  String get invalidNumber => 'Enter a valid number.';
+
+  @override
+  String get invalidPrice => 'Price cannot be negative.';
+
+  @override
+  String get invalidProductDataError =>
+      'Some values are not accepted. Check the price, discount and stock, then try again.';
+
+  @override
   String get invalidTransitionError =>
       'The order cannot move to that status from where it is now. The page was refreshed.';
+
+  @override
+  String get isActiveProduct => 'Active in the store';
+
+  @override
+  String get isFeatured => 'Featured product';
 
   @override
   String itemsCount(int count) {
@@ -130,7 +275,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get keepEditing => 'Keep editing';
+
+  @override
   String get keepOrder => 'Keep order';
+
+  @override
+  String get keepProduct => 'Keep product';
 
   @override
   String get language => 'Language';
@@ -158,14 +309,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lowStockHint => 'Active products with 5 or fewer in stock.';
 
   @override
+  String get moveEarlier => 'Move earlier';
+
+  @override
+  String get moveLater => 'Move later';
+
+  @override
   String get networkError =>
       'Could not reach the server. Check your connection and try again.';
+
+  @override
+  String get newProduct => 'New product';
 
   @override
   String get noOrdersMatch => 'No orders match this filter or search.';
 
   @override
   String get noOrdersYet => 'No orders yet. New orders will show up here.';
+
+  @override
+  String get noProductsMatch => 'No products match this filter or search.';
+
+  @override
+  String get noProductsYet => 'No products yet. Add the first one.';
 
   @override
   String get noTrackingYet =>
@@ -284,7 +450,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phone => 'Phone';
 
   @override
+  String get price => 'Price (EGP)';
+
+  @override
+  String get priceDelta => 'Price difference (EGP)';
+
+  @override
+  String get priceDeltaHint =>
+      'Added to the product price. Can be negative, but the final price cannot go below zero.';
+
+  @override
+  String get primaryImage => 'Main';
+
+  @override
+  String get productActivated => 'Product is now active in the store.';
+
+  @override
+  String get productActive => 'Active';
+
+  @override
+  String get productDeactivated =>
+      'Product deactivated. It no longer shows in the app.';
+
+  @override
+  String get productDeleted => 'Product deleted.';
+
+  @override
+  String get productDetailsLoadError => 'Could not load this product.';
+
+  @override
+  String get productHasOrdersError =>
+      'This product has orders, so it cannot be deleted. Deactivate it instead — it disappears from the app and stays here.';
+
+  @override
+  String get productInactive => 'Inactive';
+
+  @override
+  String get productNameAr => 'Name (Arabic)';
+
+  @override
+  String get productNameEn => 'Name (English)';
+
+  @override
+  String get productNotFound => 'This product no longer exists.';
+
+  @override
+  String get productSaved => 'Product saved.';
+
+  @override
   String get products => 'Products';
+
+  @override
+  String get productsLoadError => 'Could not load the products.';
+
+  @override
+  String get productsSubtitle =>
+      'The store catalog. Add and edit products, prices, stock, variants and images — changes appear in the Matjary app right away.';
 
   @override
   String get promoCode => 'Promo code';
@@ -296,6 +517,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refresh => 'Refresh';
+
+  @override
+  String get requiredField => 'This field is required.';
 
   @override
   String get retry => 'Try again';
@@ -310,7 +534,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesToday => 'Sales today';
 
   @override
+  String get saveFirstHint =>
+      'Save the product first, then you can add variants and images here.';
+
+  @override
+  String get saveProduct => 'Save product';
+
+  @override
+  String get saveVariant => 'Save variant';
+
+  @override
   String get searchOrdersHint => 'Search by customer name or order number';
+
+  @override
+  String get searchProductsHint => 'Search by product name or slug';
 
   @override
   String get setupBody =>
@@ -332,6 +569,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get sku => 'SKU';
+
+  @override
+  String get slug => 'Slug';
+
+  @override
+  String get slugHint =>
+      'Generated from the English name and kept stable after saving.';
+
+  @override
+  String get slugRequired =>
+      'The English name must produce a slug (letters or numbers).';
+
+  @override
   String get statusCancelled => 'Cancelled';
 
   @override
@@ -350,12 +601,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusShipped => 'Out for delivery';
 
   @override
+  String get stock => 'Stock';
+
+  @override
   String get stockHealthy => 'All active products have healthy stock.';
 
   @override
   String stockLeft(int count) {
     return '$count in stock';
   }
+
+  @override
+  String get stockMustBeNonNegative => 'Stock cannot be negative.';
 
   @override
   String get street => 'Street';
@@ -383,4 +640,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackingPreparing => 'Being prepared';
+
+  @override
+  String get unsavedChangesBody =>
+      'You changed the product but did not save. Leaving now loses those changes.';
+
+  @override
+  String get unsavedChangesTitle => 'Discard unsaved changes?';
+
+  @override
+  String get unsupportedImageType =>
+      'Only JPG, PNG and WebP images are accepted.';
+
+  @override
+  String get variantActive => 'Active variant';
+
+  @override
+  String get variantColorAr => 'Color (Arabic, optional)';
+
+  @override
+  String get variantColorEn => 'Color (English, optional)';
+
+  @override
+  String get variantDeleted => 'Variant deleted.';
+
+  @override
+  String get variantNeedsSizeOrColor =>
+      'Give the variant a size or an English color.';
+
+  @override
+  String get variantPriceNegative =>
+      'Product price plus the difference cannot be below zero.';
+
+  @override
+  String get variantSaved => 'Variant saved.';
+
+  @override
+  String get variantSize => 'Size (optional)';
+
+  @override
+  String get variants => 'Variants';
+
+  @override
+  String variantsCount(int count) {
+    return '$count variants';
+  }
 }

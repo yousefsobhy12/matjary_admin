@@ -57,3 +57,25 @@ final class UnexpectedFailure extends Failure {
   @override
   List<Object?> get props => [message];
 }
+
+/// No such product (`matjary:product_not_found`).
+final class ProductNotFoundFailure extends Failure {
+  const ProductNotFoundFailure();
+}
+
+/// The product has orders, so hard delete is refused
+/// (`matjary:product_has_orders`); deactivate it instead.
+final class ProductHasOrdersFailure extends Failure {
+  const ProductHasOrdersFailure();
+}
+
+/// A unique value already exists (product slug or variant SKU).
+final class DuplicateValueFailure extends Failure {
+  const DuplicateValueFailure();
+}
+
+/// The database rejected the values (check constraint), e.g. a
+/// compare-at price that is not above the price.
+final class InvalidProductDataFailure extends Failure {
+  const InvalidProductDataFailure();
+}

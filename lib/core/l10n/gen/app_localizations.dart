@@ -128,6 +128,36 @@ abstract class AppLocalizations {
   /// **'Start preparing'**
   String get actionStartPreparing;
 
+  /// No description provided for @activate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get activate;
+
+  /// No description provided for @activeProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeProducts;
+
+  /// No description provided for @addImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add images'**
+  String get addImages;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// No description provided for @addVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Add variant'**
+  String get addVariant;
+
   /// No description provided for @addressNotes.
   ///
   /// In en, this message translates to:
@@ -139,6 +169,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admin account'**
   String get adminAccount;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// No description provided for @allProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allProducts;
 
   /// No description provided for @allStatuses.
   ///
@@ -176,11 +218,23 @@ abstract class AppLocalizations {
   /// **'Back to orders'**
   String get backToOrders;
 
+  /// No description provided for @backToProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to products'**
+  String get backToProducts;
+
   /// No description provided for @building.
   ///
   /// In en, this message translates to:
   /// **'Building'**
   String get building;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 
   /// No description provided for @cancelOrderBody.
   ///
@@ -193,6 +247,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel this order?'**
   String get cancelOrderTitle;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @categoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category.'**
+  String get categoryRequired;
 
   /// No description provided for @city.
   ///
@@ -212,11 +278,35 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get comingSoonTitle;
 
+  /// No description provided for @compareAtPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price before discount (EGP, optional)'**
+  String get compareAtPrice;
+
+  /// No description provided for @compareAtPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown struck through in the app. Leave empty for no discount.'**
+  String get compareAtPriceHint;
+
+  /// No description provided for @compareMustBeGreater.
+  ///
+  /// In en, this message translates to:
+  /// **'The price before discount must be higher than the price.'**
+  String get compareMustBeGreater;
+
   /// No description provided for @confirmCancelOrder.
   ///
   /// In en, this message translates to:
   /// **'Yes, cancel it'**
   String get confirmCancelOrder;
+
+  /// No description provided for @confirmDeleteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, delete it'**
+  String get confirmDeleteProduct;
 
   /// No description provided for @courier.
   ///
@@ -254,17 +344,119 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get darkMode;
 
+  /// No description provided for @deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivate;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteImageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The image file is removed from the store permanently.'**
+  String get deleteImageBody;
+
+  /// No description provided for @deleteImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this image?'**
+  String get deleteImageTitle;
+
+  /// No description provided for @deleteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get deleteProduct;
+
+  /// No description provided for @deleteProductBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The product, its variants and its images are removed permanently, including from customer carts and wishlists. If it has orders, deletion is refused and you can deactivate it instead.'**
+  String get deleteProductBody;
+
+  /// No description provided for @deleteProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this product?'**
+  String get deleteProductTitle;
+
+  /// No description provided for @deleteVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete variant'**
+  String get deleteVariant;
+
+  /// No description provided for @deleteVariantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The variant is removed permanently, including from customer carts. Past orders keep their snapshot.'**
+  String get deleteVariantBody;
+
+  /// No description provided for @deleteVariantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this variant?'**
+  String get deleteVariantTitle;
+
   /// No description provided for @deliveryTracking.
   ///
   /// In en, this message translates to:
   /// **'Delivery tracking'**
   String get deliveryTracking;
 
+  /// No description provided for @descriptionAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Arabic)'**
+  String get descriptionAr;
+
+  /// No description provided for @descriptionEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (English)'**
+  String get descriptionEn;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardChanges;
+
   /// No description provided for @discount.
   ///
   /// In en, this message translates to:
   /// **'Discount'**
   String get discount;
+
+  /// No description provided for @duplicateValueError.
+  ///
+  /// In en, this message translates to:
+  /// **'That slug or SKU is already used by another product. Change the name and try again.'**
+  String get duplicateValueError;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @editVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit variant'**
+  String get editVariant;
 
   /// No description provided for @email.
   ///
@@ -284,6 +476,12 @@ abstract class AppLocalizations {
   /// **'Estimated delivery'**
   String get estimatedDelivery;
 
+  /// No description provided for @featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get featured;
+
   /// No description provided for @floor.
   ///
   /// In en, this message translates to:
@@ -302,6 +500,48 @@ abstract class AppLocalizations {
   /// **'Governorate'**
   String get governorate;
 
+  /// No description provided for @imageCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, but some image files could not be removed from storage. They no longer show anywhere.'**
+  String get imageCleanupFailed;
+
+  /// No description provided for @imageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Image deleted.'**
+  String get imageDeleted;
+
+  /// No description provided for @imageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG, PNG or WebP, up to 2 MB each. The first image is the main one in the app.'**
+  String get imageHint;
+
+  /// No description provided for @imageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the images is larger than 2 MB and was not uploaded.'**
+  String get imageTooLarge;
+
+  /// No description provided for @images.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get images;
+
+  /// No description provided for @imagesUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Images uploaded.'**
+  String get imagesUploaded;
+
+  /// No description provided for @inactiveProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactiveProducts;
+
   /// No description provided for @invalidCredentials.
   ///
   /// In en, this message translates to:
@@ -314,11 +554,41 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address.'**
   String get invalidEmail;
 
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number.'**
+  String get invalidNumber;
+
+  /// No description provided for @invalidPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price cannot be negative.'**
+  String get invalidPrice;
+
+  /// No description provided for @invalidProductDataError.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values are not accepted. Check the price, discount and stock, then try again.'**
+  String get invalidProductDataError;
+
   /// No description provided for @invalidTransitionError.
   ///
   /// In en, this message translates to:
   /// **'The order cannot move to that status from where it is now. The page was refreshed.'**
   String get invalidTransitionError;
+
+  /// No description provided for @isActiveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Active in the store'**
+  String get isActiveProduct;
+
+  /// No description provided for @isFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured product'**
+  String get isFeatured;
 
   /// No description provided for @itemsCount.
   ///
@@ -326,11 +596,23 @@ abstract class AppLocalizations {
   /// **'{count} items'**
   String itemsCount(int count);
 
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
   /// No description provided for @keepOrder.
   ///
   /// In en, this message translates to:
   /// **'Keep order'**
   String get keepOrder;
+
+  /// No description provided for @keepProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep product'**
+  String get keepProduct;
 
   /// No description provided for @language.
   ///
@@ -380,11 +662,29 @@ abstract class AppLocalizations {
   /// **'Active products with 5 or fewer in stock.'**
   String get lowStockHint;
 
+  /// No description provided for @moveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get moveEarlier;
+
+  /// No description provided for @moveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get moveLater;
+
   /// No description provided for @networkError.
   ///
   /// In en, this message translates to:
   /// **'Could not reach the server. Check your connection and try again.'**
   String get networkError;
+
+  /// No description provided for @newProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProduct;
 
   /// No description provided for @noOrdersMatch.
   ///
@@ -397,6 +697,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No orders yet. New orders will show up here.'**
   String get noOrdersYet;
+
+  /// No description provided for @noProductsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match this filter or search.'**
+  String get noProductsMatch;
+
+  /// No description provided for @noProductsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet. Add the first one.'**
+  String get noProductsYet;
 
   /// No description provided for @noTrackingYet.
   ///
@@ -614,11 +926,113 @@ abstract class AppLocalizations {
   /// **'Phone'**
   String get phone;
 
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (EGP)'**
+  String get price;
+
+  /// No description provided for @priceDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Price difference (EGP)'**
+  String get priceDelta;
+
+  /// No description provided for @priceDeltaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the product price. Can be negative, but the final price cannot go below zero.'**
+  String get priceDeltaHint;
+
+  /// No description provided for @primaryImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get primaryImage;
+
+  /// No description provided for @productActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Product is now active in the store.'**
+  String get productActivated;
+
+  /// No description provided for @productActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get productActive;
+
+  /// No description provided for @productDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Product deactivated. It no longer shows in the app.'**
+  String get productDeactivated;
+
+  /// No description provided for @productDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Product deleted.'**
+  String get productDeleted;
+
+  /// No description provided for @productDetailsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this product.'**
+  String get productDetailsLoadError;
+
+  /// No description provided for @productHasOrdersError.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has orders, so it cannot be deleted. Deactivate it instead — it disappears from the app and stays here.'**
+  String get productHasOrdersError;
+
+  /// No description provided for @productInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get productInactive;
+
+  /// No description provided for @productNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (Arabic)'**
+  String get productNameAr;
+
+  /// No description provided for @productNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (English)'**
+  String get productNameEn;
+
+  /// No description provided for @productNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This product no longer exists.'**
+  String get productNotFound;
+
+  /// No description provided for @productSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Product saved.'**
+  String get productSaved;
+
   /// No description provided for @products.
   ///
   /// In en, this message translates to:
   /// **'Products'**
   String get products;
+
+  /// No description provided for @productsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the products.'**
+  String get productsLoadError;
+
+  /// No description provided for @productsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The store catalog. Add and edit products, prices, stock, variants and images — changes appear in the Matjary app right away.'**
+  String get productsSubtitle;
 
   /// No description provided for @promoCode.
   ///
@@ -637,6 +1051,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get refresh;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get requiredField;
 
   /// No description provided for @retry.
   ///
@@ -662,11 +1082,35 @@ abstract class AppLocalizations {
   /// **'Sales today'**
   String get salesToday;
 
+  /// No description provided for @saveFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the product first, then you can add variants and images here.'**
+  String get saveFirstHint;
+
+  /// No description provided for @saveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Save product'**
+  String get saveProduct;
+
+  /// No description provided for @saveVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Save variant'**
+  String get saveVariant;
+
   /// No description provided for @searchOrdersHint.
   ///
   /// In en, this message translates to:
   /// **'Search by customer name or order number'**
   String get searchOrdersHint;
+
+  /// No description provided for @searchProductsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by product name or slug'**
+  String get searchProductsHint;
 
   /// No description provided for @setupBody.
   ///
@@ -704,6 +1148,30 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOut;
 
+  /// No description provided for @sku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get sku;
+
+  /// No description provided for @slug.
+  ///
+  /// In en, this message translates to:
+  /// **'Slug'**
+  String get slug;
+
+  /// No description provided for @slugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated from the English name and kept stable after saving.'**
+  String get slugHint;
+
+  /// No description provided for @slugRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The English name must produce a slug (letters or numbers).'**
+  String get slugRequired;
+
   /// No description provided for @statusCancelled.
   ///
   /// In en, this message translates to:
@@ -740,6 +1208,12 @@ abstract class AppLocalizations {
   /// **'Out for delivery'**
   String get statusShipped;
 
+  /// No description provided for @stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stock;
+
   /// No description provided for @stockHealthy.
   ///
   /// In en, this message translates to:
@@ -751,6 +1225,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} in stock'**
   String stockLeft(int count);
+
+  /// No description provided for @stockMustBeNonNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock cannot be negative.'**
+  String get stockMustBeNonNegative;
 
   /// No description provided for @street.
   ///
@@ -805,6 +1285,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Being prepared'**
   String get trackingPreparing;
+
+  /// No description provided for @unsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed the product but did not save. Leaving now loses those changes.'**
+  String get unsavedChangesBody;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsupportedImageType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPG, PNG and WebP images are accepted.'**
+  String get unsupportedImageType;
+
+  /// No description provided for @variantActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active variant'**
+  String get variantActive;
+
+  /// No description provided for @variantColorAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Color (Arabic, optional)'**
+  String get variantColorAr;
+
+  /// No description provided for @variantColorEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Color (English, optional)'**
+  String get variantColorEn;
+
+  /// No description provided for @variantDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant deleted.'**
+  String get variantDeleted;
+
+  /// No description provided for @variantNeedsSizeOrColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the variant a size or an English color.'**
+  String get variantNeedsSizeOrColor;
+
+  /// No description provided for @variantPriceNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Product price plus the difference cannot be below zero.'**
+  String get variantPriceNegative;
+
+  /// No description provided for @variantSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant saved.'**
+  String get variantSaved;
+
+  /// No description provided for @variantSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size (optional)'**
+  String get variantSize;
+
+  /// No description provided for @variants.
+  ///
+  /// In en, this message translates to:
+  /// **'Variants'**
+  String get variants;
+
+  /// No description provided for @variantsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} variants'**
+  String variantsCount(int count);
 }
 
 class _AppLocalizationsDelegate

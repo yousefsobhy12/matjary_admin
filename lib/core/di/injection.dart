@@ -22,6 +22,13 @@ import 'package:matjary_admin/features/overview/data/repositories/overview_repos
 import 'package:matjary_admin/features/overview/domain/repositories/overview_repository.dart';
 import 'package:matjary_admin/features/overview/domain/usecases/get_overview.dart';
 import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubit.dart';
+import 'package:matjary_admin/features/products/data/datasources/supabase_products_data_source.dart';
+import 'package:matjary_admin/features/products/data/repositories/products_repository_impl.dart';
+import 'package:matjary_admin/features/products/domain/repositories/products_repository.dart';
+import 'package:matjary_admin/features/products/domain/usecases/get_product_details.dart';
+import 'package:matjary_admin/features/products/domain/usecases/get_products.dart';
+import 'package:matjary_admin/features/products/presentation/cubit/product_editor_cubit.dart';
+import 'package:matjary_admin/features/products/presentation/cubit/products_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -72,6 +79,27 @@ Future<void> configureDependencies({
       orderId: orderId,
       getOrderDetails: GetOrderDetails(getIt<OrdersRepository>()),
       updateOrderStatus: UpdateOrderStatus(getIt<OrdersRepository>()),
+    ),
+  );
+
+  getIt.registerSingleton<ProductsRepository>(
+    ProductsRepositoryImpl(
+      supabaseClient == null
+          ? null
+          : SupabaseProductsDataSource(supabaseClient),
+    ),
+  );
+  getIt.registerFactory<ProductsCubit>(
+    () => ProductsCubit(
+      getProducts: GetProducts(getIt<ProductsRepository>()),
+      repository: getIt<ProductsRepository>(),
+    ),
+  );
+  getIt.registerFactoryParam<ProductEditorCubit, String?, void>(
+    (productId, _) => ProductEditorCubit(
+      productId: productId,
+      getProductDetails: GetProductDetails(getIt<ProductsRepository>()),
+      repository: getIt<ProductsRepository>(),
     ),
   );
 
