@@ -174,13 +174,13 @@ void main() {
     expect(find.text('لسه مفيش تتبع. بيبدأ لما الطلب يتأكد.'), findsOneWidget);
 
     // Cancel stays outlined, with the confirm button's radius and
-    // an indigo border; its label keeps the error color.
+    // a red (error) border matching its label.
     final cancelButton = tester.widget<OutlinedButton>(
       find.widgetWithText(OutlinedButton, 'إلغاء الطلب'),
     );
     final cancelStyle = cancelButton.style!;
     final side = cancelStyle.side!.resolve(<WidgetState>{})!;
-    expect(side.color, AppColors.light.primary);
+    expect(side.color, AppColors.light.error);
     expect(side.width, 1.5);
     final shape =
         cancelStyle.shape!.resolve(<WidgetState>{})! as RoundedRectangleBorder;

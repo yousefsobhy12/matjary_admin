@@ -299,7 +299,7 @@ class _StatusActions extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  side: BorderSide(color: colors.primary, width: 1.5),
+                  side: BorderSide(color: colors.error, width: 1.5),
                 ),
                 icon: const Icon(Icons.cancel_outlined),
                 label: Text(l10n.actionCancelOrder),
