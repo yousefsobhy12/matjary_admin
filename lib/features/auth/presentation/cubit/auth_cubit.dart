@@ -1,0 +1,78 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:matjary_admin/features/auth/domain/entities/admin_profile.dart';
+import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
+import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
+import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
+import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_state.dart';
+
+class AuthCubit extends Cubit<AuthState> {
+  AuthCubit({
+    required this._getCurrentProfile,
+    required this._signIn,
+    required this._signOut,
+    required AuthRepository repository,
+  }) : super(const AuthState()) {
+    _sessionSubscription = repository.sessionEnded.listen((_) {
+      if (state.status != AuthStatus.unauthenticated) {
+        emit(const AuthState(status: AuthStatus.unauthenticated));
+      }
+    });
+  }
+
+  final GetCurrentProfile _getCurrentProfile;
+  final SignIn _signIn;
+  final SignOut _signOut;
+  late final StreamSubscription<void> _sessionSubscription;
+
+  /// Restores any persisted session and resolves admin vs non-admin.
+  Future<void> checkSession() async {
+    final result = await _getCurrentProfile();
+    result.fold(
+      // A failed restore (offline, expired) lands on the login screen
+      // rather than trapping the user on the loader.
+      (_) => emit(const AuthState(status: AuthStatus.unauthenticated)),
+      (profile) => emit(_stateFor(profile)),
+    );
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    if (state.isSubmitting) return;
+    emit(state.copyWith(isSubmitting: true, clearFailure: true));
+    final result = await _signIn(email: email, password: password);
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: AuthStatus.unauthenticated,
+          isSubmitting: false,
+          failure: failure,
+          clearProfile: true,
+        ),
+      ),
+      (profile) => emit(_stateFor(profile)),
+    );
+  }
+
+  Future<void> signOut() async {
+    await _signOut();
+    emit(const AuthState(status: AuthStatus.unauthenticated));
+  }
+
+  AuthState _stateFor(AdminProfile? profile) {
+    if (profile == null) {
+      return const AuthState(status: AuthStatus.unauthenticated);
+    }
+    return AuthState(
+      status: profile.isAdmin ? AuthStatus.admin : AuthStatus.nonAdmin,
+      profile: profile,
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await _sessionSubscription.cancel();
+    return super.close();
+  }
+}
