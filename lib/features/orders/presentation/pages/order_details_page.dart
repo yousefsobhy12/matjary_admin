@@ -72,8 +72,8 @@ class OrderDetailsPage extends StatelessWidget {
                         child: Center(child: CircularProgressIndicator()),
                       ),
                       OrderDetailsStatus.failure => _DetailsError(state: state),
-                      OrderDetailsStatus.loaded => _DetailsContent(
-                        state: state,
+                      OrderDetailsStatus.loaded => _FadeSlideIn(
+                        child: _DetailsContent(state: state),
                       ),
                     },
                   ],
@@ -151,7 +151,27 @@ class _DetailsContent extends StatelessWidget {
                 color: colors.textPrimary,
               ),
             ),
-            OrderStatusChip(status: details.status),
+            AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 250),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.92, end: 1).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+                  child: child,
+                ),
+              ),
+              child: OrderStatusChip(
+                key: ValueKey(details.status),
+                status: details.status,
+              ),
+            ),
             Text(
               formatOrderDate(context, details.placedAt),
               style: textTheme.bodyMedium?.copyWith(
@@ -161,7 +181,24 @@ class _DetailsContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        _StatusActions(state: state),
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          // The outgoing actions stay visible while fading; they
+          // must not accept a second tap for the old status.
+          layoutBuilder: (currentChild, previousChildren) => Stack(
+            alignment: AlignmentDirectional.topStart,
+            children: [
+              for (final previous in previousChildren)
+                IgnorePointer(child: previous),
+              ?currentChild,
+            ],
+          ),
+          child: _StatusActions(key: ValueKey(details.status), state: state),
+        ),
         const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -204,7 +241,7 @@ class _DetailsContent extends StatelessWidget {
 /// unpaid online order cannot be confirmed by hand: the button is
 /// disabled and the note explains why.
 class _StatusActions extends StatelessWidget {
-  const _StatusActions({required this.state});
+  const _StatusActions({super.key, required this.state});
 
   final OrderDetailsState state;
 
@@ -258,7 +295,11 @@ class _StatusActions extends StatelessWidget {
                     : () => _confirmCancel(context),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.error,
-                  side: BorderSide(color: colors.error),
+                  minimumSize: const Size(0, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  side: BorderSide(color: colors.primary, width: 1.5),
                 ),
                 icon: const Icon(Icons.cancel_outlined),
                 label: Text(l10n.actionCancelOrder),
@@ -555,6 +596,33 @@ class _TrackingCard extends StatelessWidget {
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// One gentle fade + rise when the details first load. Honors the
+/// platform reduce-motion setting; status changes afterwards are
+/// animated by the switchers around the chip and the actions.
+class _FadeSlideIn extends StatelessWidget {
+  const _FadeSlideIn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: child,
     );
   }
 }
