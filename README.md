@@ -7,7 +7,8 @@ customer app + store management.
 
 ## Status
 
-S1 (setup + admin auth), S2 (overview) and S3 (orders) are in place:
+S1 (setup + admin auth), S2 (overview), S3 (orders) and
+S4 (products) are in place:
 
 - Admin sign-in with a route guard: signed-out visitors get the login
   screen, regular customer accounts get a clear not-authorized screen and
@@ -26,17 +27,25 @@ S1 (setup + admin auth), S2 (overview) and S3 (orders) are in place:
   delivery tracking). Status actions -- confirm, prepare, ship,
   deliver, cancel -- move the order through the admin RPC below, so
   the customer's tracking in the Matjary app moves with the dashboard.
-- The admin-role and admin-orders migrations (below) applied to the
-  shared backend and verified live.
+- Products page: the whole catalog (active and inactive) with search
+  and category/status filters, and a product editor -- Arabic/English
+  names and descriptions, price and compare-at (pre-discount) price,
+  stock, category, featured/active switches, variants (size/color,
+  price difference, stock) and image upload/reorder/delete on the
+  same product-images bucket the customer app reads. Changes appear
+  in the Matjary app immediately.
+- The admin-role, admin-orders and admin-products migrations (below)
+  applied to the shared backend and verified live.
 
-Products, offers, shipping and customers are still placeholders and
-land in the following sessions.
+Offers, shipping and customers are still placeholders and land in
+the following sessions.
 
 ## Stack
 
 Flutter Web, Clean Architecture + Cubit (`flutter_bloc`), `get_it`,
 `go_router`, `fpdart` (`Either` failures), `supabase_flutter`,
-`shared_preferences`. Same stack as the Matjary customer app.
+`shared_preferences`, `file_picker` (product image upload).
+Same stack as the Matjary customer app.
 
 ## Running locally
 
@@ -82,15 +91,31 @@ is enforced in Postgres, not by hiding UI:
   (`simulate_courier_step`) no longer moves an order's status: it
   only nudges the courier pin while the order is shipped, so a
   customer cannot confirm or deliver their own order.
+- Catalog writes are admin-only RLS policies with column-level
+  grants (rating fields stay server-owned even for the admin), and
+  the admin read policies expose inactive products/variants/images
+  and categories that customers never see. There is no DELETE grant
+  on `products`: hard delete goes through `admin_delete_product`
+  (security definer), which refuses when any order references the
+  product -- such a product can only be deactivated, so order
+  history is never torn -- and otherwise deletes the row and
+  returns the image paths for file cleanup. Storage policies allow
+  the admin to write objects only under `products/` in the
+  product-images bucket, so the store logo under `brand/` cannot be
+  touched from the dashboard; public image read stays the bucket
+  flag, with no public select policy.
 
 Backend changes for the dashboard live in `supabase/migrations/` in this
 repo; the backend itself is shared with Matjary. The verification
 scripts (`supabase/tests/verify_admin_s1.sql`,
-`supabase/tests/verify_admin_s3.sql`) run in rolled-back transactions:
+`supabase/tests/verify_admin_s3.sql`,
+`supabase/tests/verify_admin_s4.sql`) run in rolled-back transactions:
 a customer trying to self-promote or to move their own order (admin
 RPC, direct UPDATE, simulation) must fail, illegal transitions and
 confirming an unpaid online order must fail, admin cancel must restore
-stock and promo, and anon must not execute either RPC.
+stock and promo, a customer must not write the catalog or storage,
+deleting a product with orders must fail, and anon must not execute
+the admin RPCs.
 
 ## First admin bootstrap
 
