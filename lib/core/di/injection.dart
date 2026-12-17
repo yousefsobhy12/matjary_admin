@@ -1,0 +1,45 @@
+import 'package:get_it/get_it.dart';
+import 'package:matjary_admin/core/preferences/data/shared_preferences_settings_repository.dart';
+import 'package:matjary_admin/core/preferences/domain/settings_repository.dart';
+import 'package:matjary_admin/core/preferences/presentation/settings_cubit.dart';
+import 'package:matjary_admin/features/auth/data/datasources/supabase_auth_data_source.dart';
+import 'package:matjary_admin/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
+import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
+import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
+import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final GetIt getIt = GetIt.instance;
+
+/// Registers everything. [supabaseClient] is non-null only after a
+/// successful `Supabase.initialize` with the `--dart-define` values;
+/// without it the auth repository reports a configuration failure and
+/// the guard shows the setup screen.
+Future<void> configureDependencies({
+  required SupabaseClient? supabaseClient,
+}) async {
+  final prefs = await SharedPreferences.getInstance();
+  getIt.registerSingleton<SettingsRepository>(
+    SharedPreferencesSettingsRepository(prefs),
+  );
+  getIt.registerSingleton<SettingsCubit>(
+    SettingsCubit(getIt<SettingsRepository>()),
+  );
+
+  getIt.registerSingleton<AuthRepository>(
+    AuthRepositoryImpl(
+      supabaseClient == null ? null : SupabaseAuthDataSource(supabaseClient),
+    ),
+  );
+  getIt.registerSingleton<AuthCubit>(
+    AuthCubit(
+      getCurrentProfile: GetCurrentProfile(getIt<AuthRepository>()),
+      signIn: SignIn(getIt<AuthRepository>()),
+      signOut: SignOut(getIt<AuthRepository>()),
+      repository: getIt<AuthRepository>(),
+    ),
+  );
+}

@@ -1,0 +1,107 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary_admin/core/config/supabase_config.dart';
+import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
+import 'package:matjary_admin/core/router/route_guard.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/auth/presentation/pages/login_page.dart';
+import 'package:matjary_admin/features/auth/presentation/pages/not_authorized_page.dart';
+import 'package:matjary_admin/features/auth/presentation/pages/setup_required_page.dart';
+import 'package:matjary_admin/features/shell/presentation/pages/admin_shell_page.dart';
+import 'package:matjary_admin/features/shell/presentation/pages/placeholder_page.dart';
+
+/// Bridges the auth cubit's stream to go_router's refresh listenable,
+/// so every auth change re-runs the guard.
+class _AuthRefreshListenable extends ChangeNotifier {
+  _AuthRefreshListenable(AuthCubit cubit) {
+    _subscription = cubit.stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<dynamic> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
+GoRouter createAppRouter(AuthCubit authCubit) {
+  return GoRouter(
+    initialLocation: AppRoutes.loading,
+    refreshListenable: _AuthRefreshListenable(authCubit),
+    redirect: (context, state) => resolveRedirect(
+      status: authCubit.state.status,
+      isConfigured: SupabaseConfig.isConfigured,
+      location: state.uri.path,
+    ),
+    routes: [
+      GoRoute(
+        path: AppRoutes.loading,
+        builder: (context, state) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(
+        path: AppRoutes.setup,
+        builder: (context, state) => const SetupRequiredPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.notAuthorized,
+        builder: (context, state) => const NotAuthorizedPage(),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => AdminShellPage(child: child),
+        routes: [
+          GoRoute(
+            path: AppRoutes.overview,
+            builder: (context, state) => PlaceholderPage(
+              title: AppLocalizations.of(context).overview,
+              icon: Icons.dashboard_outlined,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.orders,
+            builder: (context, state) => PlaceholderPage(
+              title: AppLocalizations.of(context).orders,
+              icon: Icons.receipt_long_outlined,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.products,
+            builder: (context, state) => PlaceholderPage(
+              title: AppLocalizations.of(context).products,
+              icon: Icons.inventory_2_outlined,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.offers,
+            builder: (context, state) => PlaceholderPage(
+              title: AppLocalizations.of(context).offers,
+              icon: Icons.local_offer_outlined,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.shipping,
+            builder: (context, state) => PlaceholderPage(
+              title: AppLocalizations.of(context).shipping,
+              icon: Icons.local_shipping_outlined,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.customers,
+            builder: (context, state) => PlaceholderPage(
+              title: AppLocalizations.of(context).customers,
+              icon: Icons.people_outline,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}

@@ -1,0 +1,123 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
+import 'package:matjary_admin/core/router/route_guard.dart';
+import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/brand_mark.dart';
+import 'package:matjary_admin/core/widgets/settings_controls.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_state.dart';
+
+/// Sidebar shell for the six dashboard sections. On wide screens the
+/// rail is extended with labels; on narrow ones it collapses to icons.
+/// In Arabic (RTL) the rail sits on the right automatically.
+class AdminShellPage extends StatelessWidget {
+  const AdminShellPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final location = GoRouterState.of(context).uri.path;
+    final selectedIndex = AppRoutes.shellRoutes.indexOf(location);
+    final profile = context
+        .select<AuthCubit, AuthState>((cubit) => cubit.state)
+        .profile;
+
+    final destinations = <(IconData, String)>[
+      (Icons.dashboard_outlined, l10n.overview),
+      (Icons.receipt_long_outlined, l10n.orders),
+      (Icons.inventory_2_outlined, l10n.products),
+      (Icons.local_offer_outlined, l10n.offers),
+      (Icons.local_shipping_outlined, l10n.shipping),
+      (Icons.people_outline, l10n.customers),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final extended = constraints.maxWidth >= 900;
+        return Scaffold(
+          body: Row(
+            children: [
+              NavigationRail(
+                extended: extended,
+                selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+                onDestinationSelected: (index) =>
+                    context.go(AppRoutes.shellRoutes[index]),
+                leading: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const BrandMark(size: 40),
+                      if (extended) ...[
+                        const SizedBox(width: 12),
+                        Text(
+                          l10n.appTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                              ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                trailing: Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (extended && profile != null) ...[
+                            Text(
+                              profile.fullName ?? l10n.adminAccount,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textPrimary,
+                                  ),
+                            ),
+                            Text(
+                              profile.email,
+                              textDirection: TextDirection.ltr,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.textSecondary),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          const SettingsControls(compact: true),
+                          IconButton(
+                            tooltip: l10n.signOut,
+                            onPressed: () =>
+                                context.read<AuthCubit>().signOut(),
+                            icon: const Icon(Icons.logout),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                destinations: [
+                  for (final (icon, label) in destinations)
+                    NavigationRailDestination(
+                      icon: Icon(icon),
+                      label: Text(label),
+                    ),
+                ],
+              ),
+              VerticalDivider(width: 1, color: colors.surfaceMuted),
+              Expanded(child: child),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
