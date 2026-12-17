@@ -9,6 +9,11 @@ import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/overview/data/datasources/supabase_overview_data_source.dart';
+import 'package:matjary_admin/features/overview/data/repositories/overview_repository_impl.dart';
+import 'package:matjary_admin/features/overview/domain/repositories/overview_repository.dart';
+import 'package:matjary_admin/features/overview/domain/usecases/get_overview.dart';
+import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -34,6 +39,18 @@ Future<void> configureDependencies({
       supabaseClient == null ? null : SupabaseAuthDataSource(supabaseClient),
     ),
   );
+  getIt.registerSingleton<OverviewRepository>(
+    OverviewRepositoryImpl(
+      supabaseClient == null
+          ? null
+          : SupabaseOverviewDataSource(supabaseClient),
+    ),
+  );
+  // Factory: a fresh cubit (and fresh numbers) on every visit.
+  getIt.registerFactory<OverviewCubit>(
+    () => OverviewCubit(getOverview: GetOverview(getIt<OverviewRepository>())),
+  );
+
   getIt.registerSingleton<AuthCubit>(
     AuthCubit(
       getCurrentProfile: GetCurrentProfile(getIt<AuthRepository>()),

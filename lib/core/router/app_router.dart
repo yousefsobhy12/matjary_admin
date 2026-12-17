@@ -1,14 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/config/supabase_config.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
+import 'package:matjary_admin/core/di/injection.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/login_page.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/not_authorized_page.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/setup_required_page.dart';
+import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubit.dart';
+import 'package:matjary_admin/features/overview/presentation/pages/overview_page.dart';
 import 'package:matjary_admin/features/shell/presentation/pages/admin_shell_page.dart';
 import 'package:matjary_admin/features/shell/presentation/pages/placeholder_page.dart';
 
@@ -60,9 +64,9 @@ GoRouter createAppRouter(AuthCubit authCubit) {
         routes: [
           GoRoute(
             path: AppRoutes.overview,
-            builder: (context, state) => PlaceholderPage(
-              title: AppLocalizations.of(context).overview,
-              icon: Icons.dashboard_outlined,
+            builder: (context, state) => BlocProvider<OverviewCubit>(
+              create: (_) => getIt<OverviewCubit>()..load(),
+              child: const OverviewPage(),
             ),
           ),
           GoRoute(

@@ -26,6 +26,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoonTitle => 'Coming soon';
 
   @override
+  String get currencyEgp => 'EGP';
+
+  @override
   String get customers => 'Customers';
 
   @override
@@ -50,6 +53,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get latestOrders => 'Latest orders';
+
+  @override
   String get lightMode => 'Light';
 
   @override
@@ -63,8 +69,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTitle => 'Admin sign in';
 
   @override
+  String get lowStock => 'Running low';
+
+  @override
+  String get lowStockHint => 'Active products with 5 or fewer in stock.';
+
+  @override
   String get networkError =>
       'Could not reach the server. Check your connection and try again.';
+
+  @override
+  String get noOrdersYet => 'No orders yet. New orders will show up here.';
 
   @override
   String get notAuthorizedBody =>
@@ -83,7 +98,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orders => 'Orders';
 
   @override
+  String get ordersByStatus => 'Orders by status';
+
+  @override
+  String get ordersToday => 'Orders today';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
   String get overview => 'Overview';
+
+  @override
+  String get overviewLoadError => 'Could not load the overview numbers.';
+
+  @override
+  String get overviewSubtitle =>
+      'Today and this month at a glance. Sales exclude cancelled orders.';
 
   @override
   String get password => 'Password';
@@ -92,7 +123,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordRequired => 'Enter your password.';
 
   @override
+  String get pendingOrders => 'Awaiting confirmation';
+
+  @override
   String get products => 'Products';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get salesLast14Days => 'Sales, last 14 days';
+
+  @override
+  String get salesThisMonth => 'Sales this month';
+
+  @override
+  String get salesToday => 'Sales today';
 
   @override
   String get setupBody =>
@@ -109,6 +158,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOut => 'Sign out';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get statusConfirmed => 'Confirmed';
+
+  @override
+  String get statusDelivered => 'Delivered';
+
+  @override
+  String get statusPending => 'Awaiting confirmation';
+
+  @override
+  String get statusPreparing => 'Preparing';
+
+  @override
+  String get statusShipped => 'Out for delivery';
+
+  @override
+  String get stockHealthy => 'All active products have healthy stock.';
+
+  @override
+  String stockLeft(int count) {
+    return '$count in stock';
+  }
 
   @override
   String get theme => 'Theme';

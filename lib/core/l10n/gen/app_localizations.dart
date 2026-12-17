@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get comingSoonTitle;
 
+  /// No description provided for @currencyEgp.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get currencyEgp;
+
   /// No description provided for @customers.
   ///
   /// In en, this message translates to:
@@ -176,6 +182,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @latestOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest orders'**
+  String get latestOrders;
+
   /// No description provided for @lightMode.
   ///
   /// In en, this message translates to:
@@ -200,11 +212,29 @@ abstract class AppLocalizations {
   /// **'Admin sign in'**
   String get loginTitle;
 
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get lowStock;
+
+  /// No description provided for @lowStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active products with 5 or fewer in stock.'**
+  String get lowStockHint;
+
   /// No description provided for @networkError.
   ///
   /// In en, this message translates to:
   /// **'Could not reach the server. Check your connection and try again.'**
   String get networkError;
+
+  /// No description provided for @noOrdersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet. New orders will show up here.'**
+  String get noOrdersYet;
 
   /// No description provided for @notAuthorizedBody.
   ///
@@ -236,11 +266,41 @@ abstract class AppLocalizations {
   /// **'Orders'**
   String get orders;
 
+  /// No description provided for @ordersByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders by status'**
+  String get ordersByStatus;
+
+  /// No description provided for @ordersToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders today'**
+  String get ordersToday;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
   /// No description provided for @overview.
   ///
   /// In en, this message translates to:
   /// **'Overview'**
   String get overview;
+
+  /// No description provided for @overviewLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the overview numbers.'**
+  String get overviewLoadError;
+
+  /// No description provided for @overviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today and this month at a glance. Sales exclude cancelled orders.'**
+  String get overviewSubtitle;
 
   /// No description provided for @password.
   ///
@@ -254,11 +314,47 @@ abstract class AppLocalizations {
   /// **'Enter your password.'**
   String get passwordRequired;
 
+  /// No description provided for @pendingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get pendingOrders;
+
   /// No description provided for @products.
   ///
   /// In en, this message translates to:
   /// **'Products'**
   String get products;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @salesLast14Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, last 14 days'**
+  String get salesLast14Days;
+
+  /// No description provided for @salesThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales this month'**
+  String get salesThisMonth;
+
+  /// No description provided for @salesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales today'**
+  String get salesToday;
 
   /// No description provided for @setupBody.
   ///
@@ -289,6 +385,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get signOut;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @statusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get statusConfirmed;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get statusDelivered;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get statusPending;
+
+  /// No description provided for @statusPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get statusPreparing;
+
+  /// No description provided for @statusShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get statusShipped;
+
+  /// No description provided for @stockHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'All active products have healthy stock.'**
+  String get stockHealthy;
+
+  /// No description provided for @stockLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String stockLeft(int count);
 
   /// No description provided for @theme.
   ///

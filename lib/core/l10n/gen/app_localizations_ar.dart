@@ -25,6 +25,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get comingSoonTitle => 'قريباً';
 
   @override
+  String get currencyEgp => 'ج.م.';
+
+  @override
   String get customers => 'العملاء';
 
   @override
@@ -50,6 +53,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get language => 'اللغة';
 
   @override
+  String get latestOrders => 'أحدث الطلبات';
+
+  @override
   String get lightMode => 'فاتح';
 
   @override
@@ -62,8 +68,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginTitle => 'دخول الإدارة';
 
   @override
+  String get lowStock => 'مخزون قرب يخلص';
+
+  @override
+  String get lowStockHint => 'منتجات مفعّلة المتبقي منها 5 أو أقل.';
+
+  @override
   String get networkError =>
       'مش قادرين نوصل للسيرفر. اتأكد من الاتصال وحاول تاني.';
+
+  @override
+  String get noOrdersYet => 'لسه مفيش طلبات. الطلبات الجديدة هتظهر هنا.';
 
   @override
   String get notAuthorizedBody =>
@@ -82,7 +97,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orders => 'الطلبات';
 
   @override
+  String get ordersByStatus => 'الطلبات حسب الحالة';
+
+  @override
+  String get ordersToday => 'طلبات النهارده';
+
+  @override
+  String get outOfStock => 'خلص من المخزون';
+
+  @override
   String get overview => 'نظرة عامة';
+
+  @override
+  String get overviewLoadError => 'مش قادرين نحمّل أرقام النظرة العامة.';
+
+  @override
+  String get overviewSubtitle =>
+      'النهارده والشهر ده في لمحة. المبيعات من غير الطلبات الملغية.';
 
   @override
   String get password => 'كلمة المرور';
@@ -91,7 +122,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordRequired => 'اكتب كلمة المرور.';
 
   @override
+  String get pendingOrders => 'بانتظار التأكيد';
+
+  @override
   String get products => 'المنتجات';
+
+  @override
+  String get refresh => 'تحديث';
+
+  @override
+  String get retry => 'حاول تاني';
+
+  @override
+  String get salesLast14Days => 'مبيعات آخر 14 يوم';
+
+  @override
+  String get salesThisMonth => 'مبيعات الشهر';
+
+  @override
+  String get salesToday => 'مبيعات النهارده';
 
   @override
   String get setupBody =>
@@ -108,6 +157,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get statusCancelled => 'اتلغى';
+
+  @override
+  String get statusConfirmed => 'اتأكد';
+
+  @override
+  String get statusDelivered => 'اتسلّم';
+
+  @override
+  String get statusPending => 'بانتظار التأكيد';
+
+  @override
+  String get statusPreparing => 'بيتحضّر';
+
+  @override
+  String get statusShipped => 'خرج للتوصيل';
+
+  @override
+  String get stockHealthy => 'كل المنتجات المفعّلة مخزونها كويس.';
+
+  @override
+  String stockLeft(int count) {
+    return 'المتبقي $count';
+  }
 
   @override
   String get theme => 'المظهر';
