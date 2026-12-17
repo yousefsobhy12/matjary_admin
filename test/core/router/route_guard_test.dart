@@ -105,6 +105,16 @@ void main() {
           isNull,
         );
       }
+      // Sub-pages of a shell section (order details) stay reachable.
+      expect(
+        resolveRedirect(
+          status: AuthStatus.admin,
+          isConfigured: true,
+          location: '${AppRoutes.orders}/a1b2c3d4',
+        ),
+        isNull,
+      );
+      expect(shellIndexForLocation('${AppRoutes.orders}/a1b2c3d4'), 1);
       for (final route in [
         AppRoutes.login,
         AppRoutes.notAuthorized,
