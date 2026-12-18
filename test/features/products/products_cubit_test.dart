@@ -145,13 +145,61 @@ void main() {
       expect(cubit.state.hasMore, isTrue);
       await cubit.loadMore();
       expect(queries.map((query) => query.page), [0, 1]);
-      expect(cubit.state.products.map((product) => product.id), [
-        'p1',
-        'p2',
-      ]);
+      expect(cubit.state.products.map((product) => product.id), ['p1', 'p2']);
       expect(cubit.state.hasMore, isFalse);
       await cubit.close();
     });
+
+    test(
+      'category switch lazy-loads one small page, not the category',
+      () async {
+        when(() => repository.getCategories())
+            .thenAnswer((_) async => const Right([_category]));
+        final queries = <ProductsQuery>[];
+        when(() => repository.getProductsPage(any())).thenAnswer((invocation) {
+          final query = invocation.positionalArguments.single as ProductsQuery;
+          queries.add(query);
+          // Electronics has 10 products: page 0 is one lazy page of
+          // 8 with more behind it, never the whole category at once.
+          final inCategory = query.categoryId != null;
+          return Future.value(
+            Right(
+              _page(
+                [
+                  for (var i = 0; i < query.pageSize; i++)
+                    _summary(id: 'p${query.page * query.pageSize + i}'),
+                ],
+                totalCount: inCategory ? 10 : 56,
+                page: query.page,
+                pageSize: query.pageSize,
+              ),
+            ),
+          );
+        });
+        final cubit = buildListCubit();
+        await cubit.load();
+        expect(ProductsQuery.defaultPageSize, 8);
+        expect(cubit.state.products, hasLength(8));
+        expect(cubit.state.hasMore, isTrue);
+
+        cubit.setCategoryFilter('c1');
+        await Future<void>.delayed(Duration.zero);
+        // Exactly one new request: page zero of the category.
+        expect(queries, hasLength(2));
+        expect(queries.last.categoryId, 'c1');
+        expect(queries.last.page, 0);
+        expect(queries.last.pageSize, 8);
+        expect(cubit.state.products, hasLength(8));
+        expect(cubit.state.hasMore, isTrue);
+
+        // The rest arrives only when loadMore is asked (scroll).
+        await cubit.loadMore();
+        expect(queries, hasLength(3));
+        expect(queries.last.page, 1);
+        expect(cubit.state.products, hasLength(16));
+        await cubit.close();
+      },
+    );
 
     test('status filter reloads page zero server-side', () async {
       when(() => repository.getCategories())

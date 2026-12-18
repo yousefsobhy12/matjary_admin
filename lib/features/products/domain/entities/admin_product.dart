@@ -334,7 +334,12 @@ class ProductsQuery extends Equatable {
     this.searchText = '',
   });
 
-  static const int defaultPageSize = 20;
+  /// Small on purpose: a category holds roughly 6-10 products,
+  /// so a bigger page would load a whole category at once when
+  /// switching chips. Eight keeps lazy loading visible even
+  /// inside one category (electronics: 8, then scroll for the
+  /// rest) while still filling a dashboard screen of rows.
+  static const int defaultPageSize = 8;
 
   final int page;
   final int pageSize;

@@ -25,6 +25,15 @@ class ProductsPage extends StatefulWidget {
 class _ProductsPageState extends State<ProductsPage> {
   final _scrollController = ScrollController();
 
+  /// Last action counter already announced, so filter/query
+  /// changes (which also reach the listener for scroll reset)
+  /// never re-show an old snackbar.
+  int _lastAnnouncedAction = 0;
+
+  /// Last category/status/query signature seen, to reset scroll
+  /// only when the query actually changes (not on row actions).
+  String _lastQuerySignature = '';
+
   @override
   void initState() {
     super.initState();
@@ -40,9 +49,27 @@ class _ProductsPageState extends State<ProductsPage> {
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - 600) {
+    // Genuine near-bottom scroll only: a list shorter than the
+    // viewport (maxScrollExtent 0) or a retained offset after a
+    // filter reset must never auto-chain page loads and fill the
+    // whole category by itself.
+    if (position.maxScrollExtent > 0 &&
+        position.pixels > 0 &&
+        position.pixels >= position.maxScrollExtent - 600) {
       context.read<ProductsCubit>().loadMore();
     }
+  }
+
+  /// Back to the top whenever the query changes, so switching
+  /// category/status/search starts from the first lazy page
+  /// instead of keeping a bottom offset that would immediately
+  /// pull the next pages in.
+  void _resetScroll() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scrollController.hasClients) {
+        _scrollController.jumpTo(0);
+      }
+    });
   }
 
   @override
@@ -54,8 +81,19 @@ class _ProductsPageState extends State<ProductsPage> {
     return Scaffold(
       body: BlocConsumer<ProductsCubit, ProductsState>(
         listenWhen: (previous, current) =>
-            current.actionCounter != previous.actionCounter,
+            current.actionCounter != previous.actionCounter ||
+            current.categoryFilter != previous.categoryFilter ||
+            current.statusFilter != previous.statusFilter ||
+            current.query != previous.query,
         listener: (context, state) {
+          final signature =
+              '${state.categoryFilter}|${state.statusFilter}|${state.query}';
+          if (signature != _lastQuerySignature) {
+            _lastQuerySignature = signature;
+            _resetScroll();
+          }
+          if (state.actionCounter == _lastAnnouncedAction) return;
+          _lastAnnouncedAction = state.actionCounter;
           final messenger = ScaffoldMessenger.of(context);
           messenger.hideCurrentSnackBar();
           if (state.actionFailure != null) {
