@@ -3,6 +3,8 @@
 // re-checks all of these (check constraints); this layer exists so
 // the admin gets a clear message before a round trip.
 
+import 'package:matjary_admin/core/forms/amount_parsing.dart';
+
 enum ProductFormError {
   nameArRequired,
   nameEnRequired,
@@ -48,18 +50,10 @@ class ProductFormValues {
 }
 
 /// Accepts Western and Arabic-Indic digits and a comma decimal
-/// separator, since the admin may type either.
-double? parseAmount(String text) {
-  final normalized = text
-      .trim()
-      .replaceAll(',', '.')
-      .replaceAllMapped(
-        RegExp(r'[٠-٩]'),
-        (match) => '${match.group(0)!.codeUnitAt(0) - 0x660}',
-      );
-  if (normalized.isEmpty) return null;
-  return double.tryParse(normalized);
-}
+/// separator, since the admin may type either. Shared with the
+/// offers/shipping forms via core; kept under this name for the
+/// product editor and its tests.
+double? parseAmount(String text) => parseAmountInput(text);
 
 List<ProductFormError> validateProductForm(ProductFormValues values) {
   final errors = <ProductFormError>[];

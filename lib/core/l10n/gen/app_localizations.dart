@@ -1417,6 +1417,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong: {detail}'**
   String unexpectedErrorDetail(String detail);
+
+  /// No description provided for @deletePromoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The code {code} is removed permanently. If it was used in orders, deletion is refused and you can deactivate it instead.'**
+  String deletePromoBody(String code);
+
+  /// No description provided for @promoUsageLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {used} of {limit}'**
+  String promoUsageLimited(int used, int limit);
+
+  /// No description provided for @promoUsageUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {used} times'**
+  String promoUsageUnlimited(int used);
+
+  /// No description provided for @minOrderShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. order {amount}'**
+  String minOrderShort(String amount);
+
+  /// No description provided for @maxDiscountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. discount {amount}'**
+  String maxDiscountShort(String amount);
+
+  /// No description provided for @validFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String validFrom(String date);
+
+  /// No description provided for @validUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String validUntil(String date);
+
+  /// No description provided for @promoPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% off'**
+  String promoPercentValue(String value);
+
+  /// No description provided for @promoFixedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String promoFixedValue(String amount);
+
+  /// No description provided for @shippingRateSavedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping for {name} saved. It applies to new orders.'**
+  String shippingRateSavedFor(String name);
+
+  /// No description provided for @offersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo codes customers can use in the Matjary app. Changes apply right away; a code that was used in orders can be deactivated but not deleted.'**
+  String get offersSubtitle;
+
+  /// No description provided for @addPromoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add promo code'**
+  String get addPromoCode;
+
+  /// No description provided for @editPromoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit promo code'**
+  String get editPromoCode;
+
+  /// No description provided for @searchPromoCodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by code'**
+  String get searchPromoCodesHint;
+
+  /// No description provided for @allPromoCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allPromoCodes;
+
+  /// No description provided for @activePromoCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activePromoCodes;
+
+  /// No description provided for @inactivePromoCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactivePromoCodes;
+
+  /// No description provided for @noPromoCodesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No promo codes yet. Add the first one.'**
+  String get noPromoCodesYet;
+
+  /// No description provided for @noPromoCodesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No promo codes match this filter or search.'**
+  String get noPromoCodesMatch;
+
+  /// No description provided for @offersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the promo codes.'**
+  String get offersLoadError;
+
+  /// No description provided for @promoCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. WELCOME10 — saved in uppercase'**
+  String get promoCodeHint;
+
+  /// No description provided for @promoCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code.'**
+  String get promoCodeRequired;
+
+  /// No description provided for @promoCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3-32 letters, digits, dashes or underscores, with no spaces.'**
+  String get promoCodeInvalid;
+
+  /// No description provided for @discountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount type'**
+  String get discountType;
+
+  /// No description provided for @discountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get discountPercent;
+
+  /// No description provided for @discountFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get discountFixed;
+
+  /// No description provided for @discountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount value'**
+  String get discountValue;
+
+  /// No description provided for @percentOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage must be between 1 and 100.'**
+  String get percentOutOfRange;
+
+  /// No description provided for @fixedDiscountNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount must be more than zero.'**
+  String get fixedDiscountNotPositive;
+
+  /// No description provided for @minOrderAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum order (EGP)'**
+  String get minOrderAmount;
+
+  /// No description provided for @minOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty or 0 for no minimum.'**
+  String get minOrderHint;
+
+  /// No description provided for @minOrderNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum order cannot be negative.'**
+  String get minOrderNegative;
+
+  /// No description provided for @maxDiscountAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum discount (EGP, optional)'**
+  String get maxDiscountAmount;
+
+  /// No description provided for @maxDiscountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Caps the computed discount. Leave empty for no cap.'**
+  String get maxDiscountHint;
+
+  /// No description provided for @maxDiscountNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum discount must be more than zero.'**
+  String get maxDiscountNotPositive;
+
+  /// No description provided for @usageLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage limit (optional)'**
+  String get usageLimit;
+
+  /// No description provided for @usageLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Total uses allowed. Leave empty for unlimited.'**
+  String get usageLimitHint;
+
+  /// No description provided for @usageLimitNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage limit must be more than zero.'**
+  String get usageLimitNotPositive;
+
+  /// No description provided for @startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at (optional)'**
+  String get startsAt;
+
+  /// No description provided for @expiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at (optional)'**
+  String get expiresAt;
+
+  /// No description provided for @dateNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get dateNotSet;
+
+  /// No description provided for @clearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get clearDate;
+
+  /// No description provided for @expiresNotAfterStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry must be after the start date.'**
+  String get expiresNotAfterStarts;
+
+  /// No description provided for @promoCodeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Code is active'**
+  String get promoCodeActive;
+
+  /// No description provided for @savePromoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Save code'**
+  String get savePromoCode;
+
+  /// No description provided for @promoCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code created. Customers can use it now.'**
+  String get promoCreated;
+
+  /// No description provided for @promoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code saved.'**
+  String get promoUpdated;
+
+  /// No description provided for @promoActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code is now active.'**
+  String get promoActivated;
+
+  /// No description provided for @promoDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code deactivated. Customers can no longer use it.'**
+  String get promoDeactivated;
+
+  /// No description provided for @promoDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code deleted.'**
+  String get promoDeleted;
+
+  /// No description provided for @deletePromoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete promo code'**
+  String get deletePromoCode;
+
+  /// No description provided for @deletePromoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this promo code?'**
+  String get deletePromoTitle;
+
+  /// No description provided for @keepPromoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep code'**
+  String get keepPromoCode;
+
+  /// No description provided for @confirmDeletePromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, delete it'**
+  String get confirmDeletePromo;
+
+  /// No description provided for @promoHasOrdersError.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was used in orders, so it cannot be deleted. Deactivate it instead — customers stop seeing it as valid and order history stays linked.'**
+  String get promoHasOrdersError;
+
+  /// No description provided for @promoNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'This promo code no longer exists.'**
+  String get promoNotFoundError;
+
+  /// No description provided for @duplicatePromoCodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'A code with this text already exists. Codes match regardless of letter case, so change the code and try again.'**
+  String get duplicatePromoCodeError;
+
+  /// No description provided for @invalidOfferDataError.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values are not accepted. Check the discount, limits and dates, then try again.'**
+  String get invalidOfferDataError;
+
+  /// No description provided for @promoStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get promoStatusActive;
+
+  /// No description provided for @promoStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get promoStatusInactive;
+
+  /// No description provided for @promoStatusNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get promoStatusNotStarted;
+
+  /// No description provided for @promoStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get promoStatusExpired;
+
+  /// No description provided for @promoStatusExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage limit reached'**
+  String get promoStatusExhausted;
+
+  /// No description provided for @shippingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping fee and delivery window per governorate. New fees apply to new orders only; deactivating a governorate stops customers ordering to it.'**
+  String get shippingSubtitle;
+
+  /// No description provided for @searchShippingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by governorate name'**
+  String get searchShippingHint;
+
+  /// No description provided for @shippingLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the shipping rates.'**
+  String get shippingLoadError;
+
+  /// No description provided for @noShippingMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No governorates match this search.'**
+  String get noShippingMatch;
+
+  /// No description provided for @editShippingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit shipping rate'**
+  String get editShippingRate;
+
+  /// No description provided for @shippingFeeEgp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping fee (EGP)'**
+  String get shippingFeeEgp;
+
+  /// No description provided for @feeNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping fee cannot be negative.'**
+  String get feeNegative;
+
+  /// No description provided for @minDeliveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery from (days)'**
+  String get minDeliveryDays;
+
+  /// No description provided for @maxDeliveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery to (days)'**
+  String get maxDeliveryDays;
+
+  /// No description provided for @deliveryDaysNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery days cannot be negative.'**
+  String get deliveryDaysNegative;
+
+  /// No description provided for @maxDaysBeforeMinDays.
+  ///
+  /// In en, this message translates to:
+  /// **'The last delivery day cannot be before the first.'**
+  String get maxDaysBeforeMinDays;
+
+  /// No description provided for @shippingRateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery to this governorate is active'**
+  String get shippingRateActive;
+
+  /// No description provided for @shippingInactiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'While inactive, customers cannot place orders to this governorate.'**
+  String get shippingInactiveWarning;
+
+  /// No description provided for @saveShippingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rate'**
+  String get saveShippingRate;
+
+  /// No description provided for @invalidShippingDataError.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values are not accepted. Check the fee and delivery days, then try again.'**
+  String get invalidShippingDataError;
+
+  /// No description provided for @deliveryWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}-{max} days'**
+  String deliveryWindow(int min, int max);
+
+  /// No description provided for @deliveryWindowSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String deliveryWindowSameDay(int days);
 }
 
 class _AppLocalizationsDelegate

@@ -80,6 +80,31 @@ final class InvalidProductDataFailure extends Failure {
   const InvalidProductDataFailure();
 }
 
+/// No such promo code (`matjary:promo_not_found`).
+final class PromoNotFoundFailure extends Failure {
+  const PromoNotFoundFailure();
+}
+
+/// The promo code was used in orders, so hard delete is refused
+/// (`matjary:promo_has_orders`); deactivate it instead.
+final class PromoHasOrdersFailure extends Failure {
+  const PromoHasOrdersFailure();
+}
+
+/// A promo code with the same text already exists. Matching is
+/// case-insensitive on the server, so `welcome10` collides with
+/// `WELCOME10`.
+final class DuplicatePromoCodeFailure extends Failure {
+  const DuplicatePromoCodeFailure();
+}
+
+/// The database rejected the values (check constraint) in an
+/// offers/shipping write, e.g. a percent discount above 100 or a
+/// delivery window whose max is below its min.
+final class InvalidOfferDataFailure extends Failure {
+  const InvalidOfferDataFailure();
+}
+
 /// The storage API rejected an image upload/remove. [detail] is
 /// the server's own status + message (never a token), shown in
 /// the UI so a failure screenshot is diagnosable as-is.

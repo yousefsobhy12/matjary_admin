@@ -709,4 +709,281 @@ class AppLocalizationsAr extends AppLocalizations {
   String unexpectedErrorDetail(String detail) {
     return 'حصلت مشكلة: $detail';
   }
+
+  @override
+  String deletePromoBody(String code) {
+    return 'الكود $code هيتحذف نهائياً. لو اتستخدم في طلبات، الحذف هيترفض وتقدر توقفه بدل كده.';
+  }
+
+  @override
+  String promoUsageLimited(int used, int limit) {
+    return 'مرات الاستخدام: $used من $limit';
+  }
+
+  @override
+  String promoUsageUnlimited(int used) {
+    return 'مرات الاستخدام: $used';
+  }
+
+  @override
+  String minOrderShort(String amount) {
+    return 'حد أدنى $amount';
+  }
+
+  @override
+  String maxDiscountShort(String amount) {
+    return 'حد أقصى للخصم $amount';
+  }
+
+  @override
+  String validFrom(String date) {
+    return 'من $date';
+  }
+
+  @override
+  String validUntil(String date) {
+    return 'لحد $date';
+  }
+
+  @override
+  String promoPercentValue(String value) {
+    return 'خصم $value%';
+  }
+
+  @override
+  String promoFixedValue(String amount) {
+    return 'خصم $amount';
+  }
+
+  @override
+  String shippingRateSavedFor(String name) {
+    return 'شحن $name اتحفظ. بيطبق على الطلبات الجديدة.';
+  }
+
+  @override
+  String get offersSubtitle =>
+      'أكواد الخصم اللي العملاء يقدروا يستخدموها في تطبيق Matjary. التغيير بيطبق على طول، والكود اللي اتستخدم في طلبات ينفع يتوقف بس ميتحذفش.';
+
+  @override
+  String get addPromoCode => 'إضافة كود خصم';
+
+  @override
+  String get editPromoCode => 'تعديل كود الخصم';
+
+  @override
+  String get searchPromoCodesHint => 'ابحث بالكود';
+
+  @override
+  String get allPromoCodes => 'الكل';
+
+  @override
+  String get activePromoCodes => 'مفعّلة';
+
+  @override
+  String get inactivePromoCodes => 'موقوفة';
+
+  @override
+  String get noPromoCodesYet => 'لسه مفيش أكواد خصم. ضيف أول كود.';
+
+  @override
+  String get noPromoCodesMatch => 'مفيش أكواد خصم مطابقة للفلتر أو البحث ده.';
+
+  @override
+  String get offersLoadError => 'مش قادرين نحمّل أكواد الخصم.';
+
+  @override
+  String get promoCodeHint => 'مثال: WELCOME10 — بيتحفظ بحروف كبيرة';
+
+  @override
+  String get promoCodeRequired => 'اكتب الكود.';
+
+  @override
+  String get promoCodeInvalid =>
+      'استخدم من 3 لـ32 حرف أو رقم أو شرطة أو أندرسكور، من غير مسافات.';
+
+  @override
+  String get discountType => 'نوع الخصم';
+
+  @override
+  String get discountPercent => 'نسبة مئوية';
+
+  @override
+  String get discountFixed => 'قيمة ثابتة';
+
+  @override
+  String get discountValue => 'قيمة الخصم';
+
+  @override
+  String get percentOutOfRange => 'النسبة لازم تكون بين 1 و100.';
+
+  @override
+  String get fixedDiscountNotPositive => 'الخصم لازم يكون أكبر من صفر.';
+
+  @override
+  String get minOrderAmount => 'الحد الأدنى للطلب (جنيه)';
+
+  @override
+  String get minOrderHint => 'سيبه فاضي أو صفر لو مفيش حد أدنى.';
+
+  @override
+  String get minOrderNegative => 'الحد الأدنى للطلب ميقدرش يكون سالب.';
+
+  @override
+  String get maxDiscountAmount => 'الحد الأقصى للخصم (جنيه، اختياري)';
+
+  @override
+  String get maxDiscountHint =>
+      'بيحدد أقصى خصم يتحسب. سيبه فاضي لو مفيش حد أقصى.';
+
+  @override
+  String get maxDiscountNotPositive =>
+      'الحد الأقصى للخصم لازم يكون أكبر من صفر.';
+
+  @override
+  String get usageLimit => 'حد الاستخدام (اختياري)';
+
+  @override
+  String get usageLimitHint =>
+      'إجمالي عدد مرات الاستخدام المسموحة. سيبه فاضي لو بدون حد.';
+
+  @override
+  String get usageLimitNotPositive => 'حد الاستخدام لازم يكون أكبر من صفر.';
+
+  @override
+  String get startsAt => 'يبدأ من (اختياري)';
+
+  @override
+  String get expiresAt => 'ينتهي في (اختياري)';
+
+  @override
+  String get dateNotSet => 'مش متحدد';
+
+  @override
+  String get clearDate => 'امسح التاريخ';
+
+  @override
+  String get expiresNotAfterStarts =>
+      'تاريخ الانتهاء لازم يكون بعد تاريخ البداية.';
+
+  @override
+  String get promoCodeActive => 'الكود مفعّل';
+
+  @override
+  String get savePromoCode => 'حفظ الكود';
+
+  @override
+  String get promoCreated => 'كود الخصم اتعمل. العملاء يقدروا يستخدموه دلوقتي.';
+
+  @override
+  String get promoUpdated => 'كود الخصم اتحفظ.';
+
+  @override
+  String get promoActivated => 'كود الخصم بقى مفعّل.';
+
+  @override
+  String get promoDeactivated =>
+      'كود الخصم اتوقف. العملاء مش هيقدروا يستخدموه.';
+
+  @override
+  String get promoDeleted => 'كود الخصم اتحذف.';
+
+  @override
+  String get deletePromoCode => 'حذف كود الخصم';
+
+  @override
+  String get deletePromoTitle => 'تحذف كود الخصم ده؟';
+
+  @override
+  String get keepPromoCode => 'خلي الكود';
+
+  @override
+  String get confirmDeletePromo => 'أيوه، احذفه';
+
+  @override
+  String get promoHasOrdersError =>
+      'الكود ده اتستخدم في طلبات، فميقدرش يتحذف. وقّفه بدل الحذف — العملاء هيبطلوا يستخدموه وتاريخ الطلبات يفضل مربوط بيه.';
+
+  @override
+  String get promoNotFoundError => 'كود الخصم ده مبقاش موجود.';
+
+  @override
+  String get duplicatePromoCodeError =>
+      'في كود بنفس النص موجود أصلاً. الأكواد بتتطابق من غير حساسية لحالة الحروف، فغيّر الكود وحاول تاني.';
+
+  @override
+  String get invalidOfferDataError =>
+      'في قيم مش مقبولة. راجع الخصم والحدود والتواريخ وحاول تاني.';
+
+  @override
+  String get promoStatusActive => 'مفعّل';
+
+  @override
+  String get promoStatusInactive => 'موقوف';
+
+  @override
+  String get promoStatusNotStarted => 'لسه مبدأش';
+
+  @override
+  String get promoStatusExpired => 'منتهي';
+
+  @override
+  String get promoStatusExhausted => 'خلص حد الاستخدام';
+
+  @override
+  String get shippingSubtitle =>
+      'سعر الشحن ومدة التوصيل لكل محافظة. الأسعار الجديدة بتطبق على الطلبات الجديدة بس، وإيقاف محافظة بيمنع العملاء يطلبوا عليها.';
+
+  @override
+  String get searchShippingHint => 'ابحث باسم المحافظة';
+
+  @override
+  String get shippingLoadError => 'مش قادرين نحمّل أسعار الشحن.';
+
+  @override
+  String get noShippingMatch => 'مفيش محافظات مطابقة للبحث ده.';
+
+  @override
+  String get editShippingRate => 'تعديل سعر الشحن';
+
+  @override
+  String get shippingFeeEgp => 'سعر الشحن (جنيه)';
+
+  @override
+  String get feeNegative => 'سعر الشحن ميقدرش يكون سالب.';
+
+  @override
+  String get minDeliveryDays => 'التوصيل من (أيام)';
+
+  @override
+  String get maxDeliveryDays => 'التوصيل لحد (أيام)';
+
+  @override
+  String get deliveryDaysNegative => 'أيام التوصيل متقدرش تكون سالبة.';
+
+  @override
+  String get maxDaysBeforeMinDays => 'آخر يوم توصيل ميقدرش يكون قبل أول يوم.';
+
+  @override
+  String get shippingRateActive => 'التوصيل للمحافظة دي مفعّل';
+
+  @override
+  String get shippingInactiveWarning =>
+      'وهي موقوفة، العملاء مش هيقدروا يعملوا طلبات على المحافظة دي.';
+
+  @override
+  String get saveShippingRate => 'حفظ السعر';
+
+  @override
+  String get invalidShippingDataError =>
+      'في قيم مش مقبولة. راجع السعر وأيام التوصيل وحاول تاني.';
+
+  @override
+  String deliveryWindow(int min, int max) {
+    return '$min-$max أيام';
+  }
+
+  @override
+  String deliveryWindowSameDay(int days) {
+    return '$days أيام';
+  }
 }

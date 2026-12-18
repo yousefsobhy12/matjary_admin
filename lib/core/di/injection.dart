@@ -9,6 +9,11 @@ import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/offers/data/datasources/supabase_offers_data_source.dart';
+import 'package:matjary_admin/features/offers/data/repositories/offers_repository_impl.dart';
+import 'package:matjary_admin/features/offers/domain/repositories/offers_repository.dart';
+import 'package:matjary_admin/features/offers/domain/usecases/get_promo_codes.dart';
+import 'package:matjary_admin/features/offers/presentation/cubit/offers_cubit.dart';
 import 'package:matjary_admin/features/orders/data/datasources/supabase_orders_data_source.dart';
 import 'package:matjary_admin/features/orders/data/repositories/orders_repository_impl.dart';
 import 'package:matjary_admin/features/orders/domain/repositories/orders_repository.dart';
@@ -29,6 +34,11 @@ import 'package:matjary_admin/features/products/domain/usecases/get_product_deta
 import 'package:matjary_admin/features/products/domain/usecases/get_products.dart';
 import 'package:matjary_admin/features/products/presentation/cubit/product_editor_cubit.dart';
 import 'package:matjary_admin/features/products/presentation/cubit/products_cubit.dart';
+import 'package:matjary_admin/features/shipping/data/datasources/supabase_shipping_data_source.dart';
+import 'package:matjary_admin/features/shipping/data/repositories/shipping_repository_impl.dart';
+import 'package:matjary_admin/features/shipping/domain/repositories/shipping_repository.dart';
+import 'package:matjary_admin/features/shipping/domain/usecases/get_shipping_rates.dart';
+import 'package:matjary_admin/features/shipping/presentation/cubit/shipping_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -100,6 +110,32 @@ Future<void> configureDependencies({
       productId: productId,
       getProductDetails: GetProductDetails(getIt<ProductsRepository>()),
       repository: getIt<ProductsRepository>(),
+    ),
+  );
+
+  getIt.registerSingleton<OffersRepository>(
+    OffersRepositoryImpl(
+      supabaseClient == null ? null : SupabaseOffersDataSource(supabaseClient),
+    ),
+  );
+  getIt.registerFactory<OffersCubit>(
+    () => OffersCubit(
+      getPromoCodes: GetPromoCodes(getIt<OffersRepository>()),
+      repository: getIt<OffersRepository>(),
+    ),
+  );
+
+  getIt.registerSingleton<ShippingRepository>(
+    ShippingRepositoryImpl(
+      supabaseClient == null
+          ? null
+          : SupabaseShippingDataSource(supabaseClient),
+    ),
+  );
+  getIt.registerFactory<ShippingCubit>(
+    () => ShippingCubit(
+      getShippingRates: GetShippingRates(getIt<ShippingRepository>()),
+      repository: getIt<ShippingRepository>(),
     ),
   );
 

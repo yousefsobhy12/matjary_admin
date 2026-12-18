@@ -718,4 +718,280 @@ class AppLocalizationsEn extends AppLocalizations {
   String unexpectedErrorDetail(String detail) {
     return 'Something went wrong: $detail';
   }
+
+  @override
+  String deletePromoBody(String code) {
+    return 'The code $code is removed permanently. If it was used in orders, deletion is refused and you can deactivate it instead.';
+  }
+
+  @override
+  String promoUsageLimited(int used, int limit) {
+    return 'Used $used of $limit';
+  }
+
+  @override
+  String promoUsageUnlimited(int used) {
+    return 'Used $used times';
+  }
+
+  @override
+  String minOrderShort(String amount) {
+    return 'Min. order $amount';
+  }
+
+  @override
+  String maxDiscountShort(String amount) {
+    return 'Max. discount $amount';
+  }
+
+  @override
+  String validFrom(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String validUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String promoPercentValue(String value) {
+    return '$value% off';
+  }
+
+  @override
+  String promoFixedValue(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String shippingRateSavedFor(String name) {
+    return 'Shipping for $name saved. It applies to new orders.';
+  }
+
+  @override
+  String get offersSubtitle =>
+      'Promo codes customers can use in the Matjary app. Changes apply right away; a code that was used in orders can be deactivated but not deleted.';
+
+  @override
+  String get addPromoCode => 'Add promo code';
+
+  @override
+  String get editPromoCode => 'Edit promo code';
+
+  @override
+  String get searchPromoCodesHint => 'Search by code';
+
+  @override
+  String get allPromoCodes => 'All';
+
+  @override
+  String get activePromoCodes => 'Active';
+
+  @override
+  String get inactivePromoCodes => 'Inactive';
+
+  @override
+  String get noPromoCodesYet => 'No promo codes yet. Add the first one.';
+
+  @override
+  String get noPromoCodesMatch => 'No promo codes match this filter or search.';
+
+  @override
+  String get offersLoadError => 'Could not load the promo codes.';
+
+  @override
+  String get promoCodeHint => 'e.g. WELCOME10 — saved in uppercase';
+
+  @override
+  String get promoCodeRequired => 'Enter the code.';
+
+  @override
+  String get promoCodeInvalid =>
+      'Use 3-32 letters, digits, dashes or underscores, with no spaces.';
+
+  @override
+  String get discountType => 'Discount type';
+
+  @override
+  String get discountPercent => 'Percentage';
+
+  @override
+  String get discountFixed => 'Fixed amount';
+
+  @override
+  String get discountValue => 'Discount value';
+
+  @override
+  String get percentOutOfRange => 'Percentage must be between 1 and 100.';
+
+  @override
+  String get fixedDiscountNotPositive => 'Discount must be more than zero.';
+
+  @override
+  String get minOrderAmount => 'Minimum order (EGP)';
+
+  @override
+  String get minOrderHint => 'Leave empty or 0 for no minimum.';
+
+  @override
+  String get minOrderNegative => 'Minimum order cannot be negative.';
+
+  @override
+  String get maxDiscountAmount => 'Maximum discount (EGP, optional)';
+
+  @override
+  String get maxDiscountHint =>
+      'Caps the computed discount. Leave empty for no cap.';
+
+  @override
+  String get maxDiscountNotPositive =>
+      'Maximum discount must be more than zero.';
+
+  @override
+  String get usageLimit => 'Usage limit (optional)';
+
+  @override
+  String get usageLimitHint => 'Total uses allowed. Leave empty for unlimited.';
+
+  @override
+  String get usageLimitNotPositive => 'Usage limit must be more than zero.';
+
+  @override
+  String get startsAt => 'Starts at (optional)';
+
+  @override
+  String get expiresAt => 'Expires at (optional)';
+
+  @override
+  String get dateNotSet => 'Not set';
+
+  @override
+  String get clearDate => 'Clear date';
+
+  @override
+  String get expiresNotAfterStarts => 'Expiry must be after the start date.';
+
+  @override
+  String get promoCodeActive => 'Code is active';
+
+  @override
+  String get savePromoCode => 'Save code';
+
+  @override
+  String get promoCreated => 'Promo code created. Customers can use it now.';
+
+  @override
+  String get promoUpdated => 'Promo code saved.';
+
+  @override
+  String get promoActivated => 'Promo code is now active.';
+
+  @override
+  String get promoDeactivated =>
+      'Promo code deactivated. Customers can no longer use it.';
+
+  @override
+  String get promoDeleted => 'Promo code deleted.';
+
+  @override
+  String get deletePromoCode => 'Delete promo code';
+
+  @override
+  String get deletePromoTitle => 'Delete this promo code?';
+
+  @override
+  String get keepPromoCode => 'Keep code';
+
+  @override
+  String get confirmDeletePromo => 'Yes, delete it';
+
+  @override
+  String get promoHasOrdersError =>
+      'This code was used in orders, so it cannot be deleted. Deactivate it instead — customers stop seeing it as valid and order history stays linked.';
+
+  @override
+  String get promoNotFoundError => 'This promo code no longer exists.';
+
+  @override
+  String get duplicatePromoCodeError =>
+      'A code with this text already exists. Codes match regardless of letter case, so change the code and try again.';
+
+  @override
+  String get invalidOfferDataError =>
+      'Some values are not accepted. Check the discount, limits and dates, then try again.';
+
+  @override
+  String get promoStatusActive => 'Active';
+
+  @override
+  String get promoStatusInactive => 'Inactive';
+
+  @override
+  String get promoStatusNotStarted => 'Not started yet';
+
+  @override
+  String get promoStatusExpired => 'Expired';
+
+  @override
+  String get promoStatusExhausted => 'Usage limit reached';
+
+  @override
+  String get shippingSubtitle =>
+      'Shipping fee and delivery window per governorate. New fees apply to new orders only; deactivating a governorate stops customers ordering to it.';
+
+  @override
+  String get searchShippingHint => 'Search by governorate name';
+
+  @override
+  String get shippingLoadError => 'Could not load the shipping rates.';
+
+  @override
+  String get noShippingMatch => 'No governorates match this search.';
+
+  @override
+  String get editShippingRate => 'Edit shipping rate';
+
+  @override
+  String get shippingFeeEgp => 'Shipping fee (EGP)';
+
+  @override
+  String get feeNegative => 'Shipping fee cannot be negative.';
+
+  @override
+  String get minDeliveryDays => 'Delivery from (days)';
+
+  @override
+  String get maxDeliveryDays => 'Delivery to (days)';
+
+  @override
+  String get deliveryDaysNegative => 'Delivery days cannot be negative.';
+
+  @override
+  String get maxDaysBeforeMinDays =>
+      'The last delivery day cannot be before the first.';
+
+  @override
+  String get shippingRateActive => 'Delivery to this governorate is active';
+
+  @override
+  String get shippingInactiveWarning =>
+      'While inactive, customers cannot place orders to this governorate.';
+
+  @override
+  String get saveShippingRate => 'Save rate';
+
+  @override
+  String get invalidShippingDataError =>
+      'Some values are not accepted. Check the fee and delivery days, then try again.';
+
+  @override
+  String deliveryWindow(int min, int max) {
+    return '$min-$max days';
+  }
+
+  @override
+  String deliveryWindowSameDay(int days) {
+    return '$days days';
+  }
 }

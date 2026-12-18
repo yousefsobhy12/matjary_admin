@@ -15,6 +15,8 @@ import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubi
 import 'package:matjary_admin/features/orders/presentation/cubit/order_details_cubit.dart';
 import 'package:matjary_admin/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:matjary_admin/features/orders/presentation/pages/order_details_page.dart';
+import 'package:matjary_admin/features/offers/presentation/cubit/offers_cubit.dart';
+import 'package:matjary_admin/features/offers/presentation/pages/offers_page.dart';
 import 'package:matjary_admin/features/orders/presentation/pages/orders_page.dart';
 import 'package:matjary_admin/features/overview/presentation/pages/overview_page.dart';
 import 'package:matjary_admin/features/products/presentation/cubit/product_editor_cubit.dart';
@@ -22,6 +24,8 @@ import 'package:matjary_admin/features/products/presentation/cubit/products_cubi
 import 'package:matjary_admin/features/products/presentation/pages/product_editor_page.dart';
 import 'package:matjary_admin/features/products/presentation/pages/products_page.dart';
 import 'package:matjary_admin/features/shell/presentation/pages/admin_shell_page.dart';
+import 'package:matjary_admin/features/shipping/presentation/cubit/shipping_cubit.dart';
+import 'package:matjary_admin/features/shipping/presentation/pages/shipping_page.dart';
 import 'package:matjary_admin/features/shell/presentation/pages/placeholder_page.dart';
 
 /// Bridges the auth cubit's stream to go_router's refresh listenable,
@@ -123,16 +127,16 @@ GoRouter createAppRouter(AuthCubit authCubit) {
           ),
           GoRoute(
             path: AppRoutes.offers,
-            builder: (context, state) => PlaceholderPage(
-              title: AppLocalizations.of(context).offers,
-              icon: Icons.local_offer_outlined,
+            builder: (context, state) => BlocProvider<OffersCubit>(
+              create: (_) => getIt<OffersCubit>()..load(),
+              child: const OffersPage(),
             ),
           ),
           GoRoute(
             path: AppRoutes.shipping,
-            builder: (context, state) => PlaceholderPage(
-              title: AppLocalizations.of(context).shipping,
-              icon: Icons.local_shipping_outlined,
+            builder: (context, state) => BlocProvider<ShippingCubit>(
+              create: (_) => getIt<ShippingCubit>()..load(),
+              child: const ShippingPage(),
             ),
           ),
           GoRoute(
