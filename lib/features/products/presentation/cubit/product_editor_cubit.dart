@@ -5,8 +5,9 @@ import 'package:matjary_admin/features/products/domain/usecases/get_product_deta
 import 'package:matjary_admin/features/products/presentation/cubit/product_editor_state.dart';
 
 /// Editor for one product. A null [productId] means "new product":
-/// only the form is available until the first save, after which the
-/// page moves to the edit route and variants/images unlock.
+/// the form and image picking are available from the start (picked
+/// images upload right after the product is created), variants
+/// unlock after the first save on the edit route.
 class ProductEditorCubit extends Cubit<ProductEditorState> {
   ProductEditorCubit({
     required this.productId,
@@ -55,42 +56,36 @@ class ProductEditorCubit extends Cubit<ProductEditorState> {
     );
   }
 
-  Future<void> saveProduct(ProductDraft draft) async {
+  /// Saves the form. On create, [pendingImages] picked on the add
+  /// page upload in order right after the product row exists; if
+  /// that upload fails the product stays saved, the failure is
+  /// flagged, and the page still moves to the edit route to retry
+  /// there -- saving again can never create a duplicate.
+  Future<void> saveProduct(
+    ProductDraft draft, {
+    List<PickedProductImage> pendingImages = const [],
+  }) async {
     if (state.isSaving) return;
     emit(
       state.copyWith(
         isSaving: true,
         clearActionFailure: true,
         clearLastAction: true,
+        imageUploadFailedAfterCreate: false,
       ),
     );
     final existing = state.details?.product;
-    final result = existing == null
-        ? await _repository.createProduct(draft)
-        : await _repository.updateProduct(existing.id, draft);
-    await result.fold(
-      (failure) async => emit(
-        state.copyWith(
-          isSaving: false,
-          actionFailure: failure,
-          actionCounter: state.actionCounter + 1,
+    if (existing != null) {
+      final result = await _repository.updateProduct(existing.id, draft);
+      result.fold(
+        (failure) => emit(
+          state.copyWith(
+            isSaving: false,
+            actionFailure: failure,
+            actionCounter: state.actionCounter + 1,
+          ),
         ),
-      ),
-      (product) async {
-        if (existing == null) {
-          // Page navigates to /products/<id>/edit, which reloads
-          // everything (variants/images sections unlock there).
-          emit(
-            state.copyWith(
-              isSaving: false,
-              savedProductId: product.id,
-              lastAction: ProductEditorAction.saved,
-              actionCounter: state.actionCounter + 1,
-            ),
-          );
-          return;
-        }
-        emit(
+        (product) => emit(
           state.copyWith(
             isSaving: false,
             details: AdminProductDetails(
@@ -99,6 +94,48 @@ class ProductEditorCubit extends Cubit<ProductEditorState> {
               images: state.details!.images,
               categories: state.details!.categories,
             ),
+            lastAction: ProductEditorAction.saved,
+            actionCounter: state.actionCounter + 1,
+          ),
+        ),
+      );
+      return;
+    }
+
+    final created = await _repository.createProduct(draft);
+    await created.fold(
+      (failure) async => emit(
+        state.copyWith(
+          isSaving: false,
+          actionFailure: failure,
+          actionCounter: state.actionCounter + 1,
+        ),
+      ),
+      (product) async {
+        // From here the product exists: record it so any further
+        // save updates instead of creating a duplicate.
+        var images = const <ProductImage>[];
+        var uploadFailed = false;
+        if (pendingImages.isNotEmpty) {
+          final uploaded = await _repository.uploadImages(
+            product,
+            pendingImages,
+          );
+          uploaded.fold((_) => uploadFailed = true, (refreshed) {
+            images = refreshed;
+          });
+        }
+        emit(
+          state.copyWith(
+            isSaving: false,
+            details: AdminProductDetails(
+              product: product,
+              variants: const [],
+              images: images,
+              categories: state.categories,
+            ),
+            savedProductId: product.id,
+            imageUploadFailedAfterCreate: uploadFailed,
             lastAction: ProductEditorAction.saved,
             actionCounter: state.actionCounter + 1,
           ),

@@ -15,9 +15,11 @@ import 'package:matjary_admin/features/products/presentation/cubit/product_edito
 import 'package:matjary_admin/features/products/presentation/widgets/product_widgets.dart';
 
 /// Add/edit one product: form (names, descriptions, price/discount,
-/// stock, category, featured/active), then — once saved — variants
-/// and images. The slug is generated from the English name on
-/// create and never changes afterwards, so image paths stay stable.
+/// stock, category, featured/active) and images. On the add page
+/// images are picked up front and upload as soon as the product is
+/// saved; variants unlock after that first save. The slug is
+/// generated from the English name on create and never changes
+/// afterwards, so image paths stay stable.
 class ProductEditorPage extends StatefulWidget {
   const ProductEditorPage({super.key});
 
@@ -40,6 +42,9 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
   bool _initialized = false;
   bool _showErrors = false;
   String _initialSnapshot = '';
+
+  /// Images picked on the add page, uploaded on save in order.
+  final List<PickedProductImage> _pickedImages = [];
 
   @override
   void dispose() {
@@ -73,6 +78,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     _categoryId ?? '',
     '$_isFeatured',
     '$_isActive',
+    for (final image in _pickedImages) '${image.name}:${image.bytes.length}',
   ].join('|');
 
   bool get _isDirty => _initialized && _snapshot() != _initialSnapshot;
@@ -118,6 +124,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     if (errors.isNotEmpty) return;
     final values = _formValues;
     await context.read<ProductEditorCubit>().saveProduct(
+      pendingImages: List.of(_pickedImages),
       ProductDraft(
         categoryId: values.categoryId!,
         slug: values.slug,
@@ -135,6 +142,23 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     if (mounted) {
       _initialSnapshot = _snapshot();
     }
+  }
+
+  Future<void> _pickPendingImages() async {
+    final images = await _pickProductImages(context);
+    if (images.isNotEmpty && mounted) {
+      setState(() => _pickedImages.addAll(images));
+    }
+  }
+
+  void _movePickedImage(PickedProductImage image, int direction) {
+    final index = _pickedImages.indexOf(image);
+    final target = index + direction;
+    if (index < 0 || target < 0 || target >= _pickedImages.length) return;
+    setState(() {
+      _pickedImages.removeAt(index);
+      _pickedImages.insert(target, image);
+    });
   }
 
   Future<void> _leave() async {
@@ -194,10 +218,20 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
             return;
           }
           if (state.savedProductId != null &&
-              state.details == null &&
               state.lastAction == ProductEditorAction.saved) {
             messenger.hideCurrentSnackBar();
-            messenger.showSnackBar(SnackBar(content: Text(l10n.productSaved)));
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  state.imageUploadFailedAfterCreate
+                      ? l10n.productSavedImagesFailed
+                      : l10n.productSaved,
+                ),
+                backgroundColor: state.imageUploadFailedAfterCreate
+                    ? colors.error
+                    : null,
+              ),
+            );
             context.go('${AppRoutes.products}/${state.savedProductId}/edit');
             return;
           }
@@ -473,7 +507,15 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
           ],
         ),
         const SizedBox(height: 24),
-        if (state.details == null)
+        if (state.details == null) ...[
+          _PendingImagesSection(
+            images: _pickedImages,
+            busy: state.isSaving,
+            onPick: _pickPendingImages,
+            onRemove: (image) => setState(() => _pickedImages.remove(image)),
+            onMove: _movePickedImage,
+          ),
+          const SizedBox(height: 24),
           _Card(
             children: [
               Row(
@@ -484,8 +526,8 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
                 ],
               ),
             ],
-          )
-        else ...[
+          ),
+        ] else ...[
           _VariantsSection(state: state),
           const SizedBox(height: 24),
           _ImagesSection(state: state),
@@ -1005,42 +1047,8 @@ class _ImagesSection extends StatelessWidget {
   }
 
   Future<void> _pickImages(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
     final cubit = context.read<ProductEditorCubit>();
-    final messenger = ScaffoldMessenger.of(context);
-    final colors = context.colors;
-    final picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: allowedProductImageExtensions.toList(),
-    );
-    if (picked.isEmpty) return;
-
-    final images = <PickedProductImage>[];
-    ImagePickError? firstError;
-    for (final file in picked) {
-      final extension = (file.extension ?? '').toLowerCase();
-      final bytes = await file.readAsBytes();
-      final error = validatePickedImage(extension, bytes.length);
-      if (error != null) {
-        firstError ??= error;
-        continue;
-      }
-      images.add(
-        PickedProductImage(name: file.name, extension: extension, bytes: bytes),
-      );
-    }
-    if (firstError != null) {
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(switch (firstError) {
-            ImagePickError.tooLarge => l10n.imageTooLarge,
-            ImagePickError.unsupportedType => l10n.unsupportedImageType,
-          }),
-          backgroundColor: colors.error,
-        ),
-      );
-    }
+    final images = await _pickProductImages(context);
     if (images.isNotEmpty) {
       await cubit.uploadImages(images);
     }
@@ -1152,5 +1160,186 @@ class _ImageTile extends StatelessWidget {
     if (confirmed == true) {
       await cubit.deleteImage(image);
     }
+  }
+}
+
+/// Picks image files and validates type/size client-side, the same
+/// rules the bucket enforces. Invalid files are skipped with one
+/// clear snackbar; valid ones return in pick order.
+Future<List<PickedProductImage>> _pickProductImages(
+  BuildContext context,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final colors = context.colors;
+  final picked = await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: allowedProductImageExtensions.toList(),
+  );
+  if (picked.isEmpty) return const [];
+
+  final images = <PickedProductImage>[];
+  ImagePickError? firstError;
+  for (final file in picked) {
+    final extension = (file.extension ?? '').toLowerCase();
+    final bytes = await file.readAsBytes();
+    final error = validatePickedImage(extension, bytes.length);
+    if (error != null) {
+      firstError ??= error;
+      continue;
+    }
+    images.add(
+      PickedProductImage(name: file.name, extension: extension, bytes: bytes),
+    );
+  }
+  if (firstError != null) {
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (firstError) {
+          ImagePickError.tooLarge => l10n.imageTooLarge,
+          ImagePickError.unsupportedType => l10n.unsupportedImageType,
+        }),
+        backgroundColor: colors.error,
+      ),
+    );
+  }
+  return images;
+}
+
+/// Images chosen on the add page before the product exists:
+/// previewed from bytes, removable and reorderable, and uploaded
+/// in this order when the product is saved (first = main image).
+class _PendingImagesSection extends StatelessWidget {
+  const _PendingImagesSection({
+    required this.images,
+    required this.busy,
+    required this.onPick,
+    required this.onRemove,
+    required this.onMove,
+  });
+
+  final List<PickedProductImage> images;
+  final bool busy;
+  final VoidCallback onPick;
+  final ValueChanged<PickedProductImage> onRemove;
+  final void Function(PickedProductImage image, int direction) onMove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    return _Card(
+      children: [
+        _SectionHeader(
+          title: l10n.images,
+          action: OutlinedButton.icon(
+            onPressed: busy ? null : onPick,
+            icon: const Icon(Icons.upload_outlined),
+            label: Text(l10n.addImages),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.pickedImagesHint,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.textSecondary),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.imageHint,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.textSecondary),
+        ),
+        const SizedBox(height: 16),
+        if (images.isEmpty)
+          Text(l10n.images, style: TextStyle(color: colors.textSecondary))
+        else
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              for (var i = 0; i < images.length; i++)
+                SizedBox(
+                  width: 150,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.memory(
+                              images[i].bytes,
+                              width: 150,
+                              height: 150,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    width: 150,
+                                    height: 150,
+                                    color: colors.surfaceMuted,
+                                    child: Icon(
+                                      Icons.image_outlined,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                            ),
+                          ),
+                          if (i == 0)
+                            PositionedDirectional(
+                              top: 8,
+                              start: 8,
+                              child: ProductBadge(
+                                label: l10n.primaryImage,
+                                background: colors.primary,
+                                foreground: colors.onPrimary,
+                              ),
+                            ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: l10n.moveEarlier,
+                            onPressed: busy || i == 0
+                                ? null
+                                : () => onMove(images[i], -1),
+                            icon: Icon(
+                              isRtl ? Icons.arrow_forward : Icons.arrow_back,
+                              size: 20,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.moveLater,
+                            onPressed: busy || i == images.length - 1
+                                ? null
+                                : () => onMove(images[i], 1),
+                            icon: Icon(
+                              isRtl ? Icons.arrow_back : Icons.arrow_forward,
+                              size: 20,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: l10n.removePickedImage,
+                            onPressed: busy ? null : () => onRemove(images[i]),
+                            icon: Icon(
+                              Icons.delete_outline,
+                              size: 20,
+                              color: colors.error,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
   }
 }

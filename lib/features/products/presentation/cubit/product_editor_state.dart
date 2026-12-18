@@ -29,6 +29,7 @@ class ProductEditorState extends Equatable {
     this.isBusy = false,
     this.savedProductId,
     this.deleted = false,
+    this.imageUploadFailedAfterCreate = false,
   });
 
   final ProductEditorStatus status;
@@ -57,6 +58,11 @@ class ProductEditorState extends Equatable {
   /// Set after a successful delete so the page returns to the list.
   final bool deleted;
 
+  /// The product was created but its picked images failed to
+  /// upload. The page still moves to the edit route, where the
+  /// upload can be retried; the product itself is not lost.
+  final bool imageUploadFailedAfterCreate;
+
   bool get isNew => details == null;
 
   ProductEditorState copyWith({
@@ -74,6 +80,7 @@ class ProductEditorState extends Equatable {
     bool? isBusy,
     String? savedProductId,
     bool? deleted,
+    bool? imageUploadFailedAfterCreate,
   }) {
     return ProductEditorState(
       status: status ?? this.status,
@@ -89,6 +96,8 @@ class ProductEditorState extends Equatable {
       isBusy: isBusy ?? this.isBusy,
       savedProductId: savedProductId ?? this.savedProductId,
       deleted: deleted ?? this.deleted,
+      imageUploadFailedAfterCreate:
+          imageUploadFailedAfterCreate ?? this.imageUploadFailedAfterCreate,
     );
   }
 
@@ -105,5 +114,6 @@ class ProductEditorState extends Equatable {
     isBusy,
     savedProductId,
     deleted,
+    imageUploadFailedAfterCreate,
   ];
 }
