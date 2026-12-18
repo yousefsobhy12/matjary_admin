@@ -7,8 +7,8 @@ customer app + store management.
 
 ## Status
 
-S1 (setup + admin auth), S2 (overview), S3 (orders) and
-S4 (products) are in place:
+S1 (setup + admin auth), S2 (overview), S3 (orders),
+S4 (products) and S5 (offers + shipping) are in place:
 
 - Admin sign-in with a route guard: signed-out visitors get the login
   screen, regular customer accounts get a clear not-authorized screen and
@@ -37,11 +37,23 @@ S4 (products) are in place:
   difference, stock) and images picked right on the add page and
   uploaded on save, on the same product-images bucket the customer
   app reads. Changes appear in the Matjary app immediately.
-- The admin-role, admin-orders and admin-products migrations (below)
-  applied to the shared backend and verified live.
+- Offers page: promo codes with search and active/inactive
+  filters, add/edit (percent or fixed discount, minimum order,
+  maximum discount, start/expiry, usage limit), activate/deactivate
+  and delete. Status badges show what a customer would get right
+  now (active, inactive, not started, expired, usage limit
+  reached), and used_count is read-only -- the server moves it
+  with orders and cancellations.
+- Shipping page: the 27 governorates cheapest first, search by
+  Arabic/English name, and per-governorate editing of the fee,
+  delivery window and active flag. New fees apply to new orders
+  only; deactivating a governorate stops customers ordering to it.
+- The admin-role, admin-orders, admin-products and
+  admin-offers/shipping migrations (below) applied to the shared
+  backend and verified live.
 
-Offers, shipping and customers are still placeholders and land in
-the following sessions.
+Customers is still a placeholder and lands in the following
+session.
 
 ## Stack
 
@@ -107,18 +119,32 @@ is enforced in Postgres, not by hiding UI:
   product-images bucket, so the store logo under `brand/` cannot be
   touched from the dashboard; public image read stays the bucket
   flag, with no public select policy.
+- Promo codes stay invisible to customers: they only meet a code
+  through the `validate_promo_code` / `place_order` RPCs. The
+  dashboard reads/writes them through admin-only RLS policies with
+  column-level grants that keep `used_count` server-owned, and
+  there is no DELETE grant: `admin_delete_promo_code` (security
+  definer) refuses codes used in orders, which can only be
+  deactivated. Shipping rates keep their public active-only read;
+  the admin additionally sees inactive governorates and can update
+  fee/delivery window/active through a column-limited grant. The
+  27 governorates cannot be inserted, deleted or renamed from any
+  client.
 
 Backend changes for the dashboard live in `supabase/migrations/` in this
 repo; the backend itself is shared with Matjary. The verification
 scripts (`supabase/tests/verify_admin_s1.sql`,
 `supabase/tests/verify_admin_s3.sql`,
-`supabase/tests/verify_admin_s4.sql`) run in rolled-back transactions:
+`supabase/tests/verify_admin_s4.sql`,
+`supabase/tests/verify_admin_s5.sql`) run in rolled-back transactions:
 a customer trying to self-promote or to move their own order (admin
 RPC, direct UPDATE, simulation) must fail, illegal transitions and
 confirming an unpaid online order must fail, admin cancel must restore
 stock and promo, a customer must not write the catalog or storage,
-deleting a product with orders must fail, and anon must not execute
-the admin RPCs.
+deleting a product with orders must fail, a customer must not read or
+write promo codes or shipping rates while an admin-created code still
+validates for them, deleting a used promo code must fail, and anon
+must not execute the admin RPCs.
 
 ## First admin bootstrap
 
