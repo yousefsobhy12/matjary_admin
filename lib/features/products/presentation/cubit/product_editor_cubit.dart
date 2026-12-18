@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 import 'package:matjary_admin/features/products/domain/repositories/products_repository.dart';
 import 'package:matjary_admin/features/products/domain/usecases/get_product_details.dart';
@@ -116,14 +117,21 @@ class ProductEditorCubit extends Cubit<ProductEditorState> {
         // save updates instead of creating a duplicate.
         var images = const <ProductImage>[];
         var uploadFailed = false;
+        Failure? uploadFailure;
         if (pendingImages.isNotEmpty) {
           final uploaded = await _repository.uploadImages(
             product,
             pendingImages,
           );
-          uploaded.fold((_) => uploadFailed = true, (refreshed) {
-            images = refreshed;
-          });
+          uploaded.fold(
+            (failure) {
+              uploadFailed = true;
+              uploadFailure = failure;
+            },
+            (refreshed) {
+              images = refreshed;
+            },
+          );
         }
         emit(
           state.copyWith(
@@ -136,6 +144,7 @@ class ProductEditorCubit extends Cubit<ProductEditorState> {
             ),
             savedProductId: product.id,
             imageUploadFailedAfterCreate: uploadFailed,
+            actionFailure: uploadFailure,
             lastAction: ProductEditorAction.saved,
             actionCounter: state.actionCounter + 1,
           ),

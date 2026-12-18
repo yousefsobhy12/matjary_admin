@@ -79,3 +79,15 @@ final class DuplicateValueFailure extends Failure {
 final class InvalidProductDataFailure extends Failure {
   const InvalidProductDataFailure();
 }
+
+/// The storage API rejected an image upload/remove. [detail] is
+/// the server's own status + message (never a token), shown in
+/// the UI so a failure screenshot is diagnosable as-is.
+final class ImageStorageFailure extends Failure {
+  const ImageStorageFailure([this.detail]);
+
+  final String? detail;
+
+  @override
+  List<Object?> get props => [detail];
+}

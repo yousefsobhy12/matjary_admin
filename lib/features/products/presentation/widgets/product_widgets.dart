@@ -16,6 +16,10 @@ String productsFailureMessage(AppLocalizations l10n, Failure? failure) {
     ProductNotFoundFailure() => l10n.productNotFound,
     DuplicateValueFailure() => l10n.duplicateValueError,
     InvalidProductDataFailure() => l10n.invalidProductDataError,
+    ImageStorageFailure(:final detail) =>
+      detail == null || detail.isEmpty
+          ? l10n.genericError
+          : l10n.imageUploadFailed(detail),
     _ => l10n.genericError,
   };
 }

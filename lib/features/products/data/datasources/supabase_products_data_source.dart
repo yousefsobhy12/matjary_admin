@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:matjary_admin/core/config/supabase_config.dart';
+import 'package:matjary_admin/features/products/data/datasources/product_image_storage.dart';
 import 'package:matjary_admin/features/products/data/models/product_models.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 import 'package:matjary_admin/features/products/domain/search_normalizer.dart';
@@ -13,9 +15,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// public product-images bucket the customer app reads, under the
 /// `products/` prefix the storage policies allow.
 class SupabaseProductsDataSource {
-  SupabaseProductsDataSource(this._client);
+  SupabaseProductsDataSource(this._client, {ProductImageStorage? imageStorage})
+    : _imageStorage =
+          imageStorage ??
+          ProductImageStorage(
+            baseUrl: SupabaseConfig.url,
+            publishableKey: SupabaseConfig.publishableKey,
+            accessToken: () => _client.auth.currentSession?.accessToken,
+          );
 
   final SupabaseClient _client;
+
+  /// Raw binary storage calls; see [ProductImageStorage] for why
+  /// the SDK multipart upload is not used here.
+  final ProductImageStorage _imageStorage;
 
   static const String _imageBucket = 'product-images';
 
@@ -206,8 +219,8 @@ class SupabaseProductsDataSource {
   Future<List<String>> _removeFiles(List<String> paths) async {
     if (paths.isEmpty) return const [];
     try {
-      final removed = await _client.storage.from(_imageBucket).remove(paths);
-      final removedNames = {for (final file in removed) file.name};
+      final removed = await _imageStorage.remove(paths);
+      final removedNames = removed.toSet();
       // The storage API reports the object name (last path segment)
       // for each removed file; anything unreported stays an orphan
       // the admin should hear about.
@@ -259,16 +272,11 @@ class SupabaseProductsDataSource {
           '${DateTime.now().microsecondsSinceEpoch}-'
           '${random.nextInt(1 << 32).toRadixString(16)}';
       final path = 'products/${product.slug}/$unique.${image.extension}';
-      await _client.storage
-          .from(_imageBucket)
-          .uploadBinary(
-            path,
-            image.bytes,
-            fileOptions: FileOptions(
-              contentType: _contentTypeFor(image.extension),
-              upsert: false,
-            ),
-          );
+      await _imageStorage.upload(
+        path: path,
+        bytes: image.bytes,
+        contentType: _contentTypeFor(image.extension),
+      );
       try {
         await _client.from('product_images').insert({
           'product_id': product.id,

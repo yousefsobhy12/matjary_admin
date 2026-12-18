@@ -699,4 +699,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadMoreProducts => 'حمّل منتجات أكتر';
+
+  @override
+  String imageUploadFailed(String detail) {
+    return 'رفع الصورة فشل. رد السيرفر: $detail';
+  }
 }

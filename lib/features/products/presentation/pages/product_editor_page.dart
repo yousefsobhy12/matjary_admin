@@ -224,7 +224,10 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
               SnackBar(
                 content: Text(
                   state.imageUploadFailedAfterCreate
-                      ? l10n.productSavedImagesFailed
+                      ? state.actionFailure == null
+                            ? l10n.productSavedImagesFailed
+                            : '${l10n.productSavedImagesFailed} '
+                                  '(${productsFailureMessage(l10n, state.actionFailure)})'
                       : l10n.productSaved,
                 ),
                 backgroundColor: state.imageUploadFailedAfterCreate

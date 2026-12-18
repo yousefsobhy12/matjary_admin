@@ -1405,6 +1405,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more products'**
   String get loadMoreProducts;
+
+  /// No description provided for @imageUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image upload failed. Server said: {detail}'**
+  String imageUploadFailed(String detail);
 }
 
 class _AppLocalizationsDelegate

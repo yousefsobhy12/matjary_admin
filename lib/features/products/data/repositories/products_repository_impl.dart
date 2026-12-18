@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:matjary_admin/core/errors/failures.dart';
+import 'package:matjary_admin/features/products/data/datasources/product_image_storage.dart';
 import 'package:matjary_admin/features/products/data/datasources/supabase_products_data_source.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 import 'package:matjary_admin/features/products/domain/repositories/products_repository.dart';
@@ -91,6 +92,9 @@ class ProductsRepositoryImpl implements ProductsRepository {
 /// both to typed failures so the UI shows localized text, never raw
 /// SQL. Top-level so the mapping is unit-testable.
 Failure mapProductsFailure(Object error) {
+  if (error is ProductImageStorageException) {
+    return ImageStorageFailure(error.detail);
+  }
   final text = error.toString();
   if (text.contains('matjary:not_admin')) {
     return const NotAdminFailure();
@@ -109,6 +113,11 @@ Failure mapProductsFailure(Object error) {
   }
   if (text.contains('23514') || text.contains('violates check constraint')) {
     return const InvalidProductDataFailure();
+  }
+  if (text.contains('StorageException')) {
+    return ImageStorageFailure(
+      text.length > 220 ? '${text.substring(0, 220)}…' : text,
+    );
   }
   final lower = text.toLowerCase();
   if (lower.contains('socket') ||

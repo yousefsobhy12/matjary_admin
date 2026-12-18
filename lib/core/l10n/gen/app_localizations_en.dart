@@ -708,4 +708,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadMoreProducts => 'Load more products';
+
+  @override
+  String imageUploadFailed(String detail) {
+    return 'Image upload failed. Server said: $detail';
+  }
 }
