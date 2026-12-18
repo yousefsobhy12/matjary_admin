@@ -1411,6 +1411,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image upload failed. Server said: {detail}'**
   String imageUploadFailed(String detail);
+
+  /// No description provided for @unexpectedErrorDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {detail}'**
+  String unexpectedErrorDetail(String detail);
 }
 
 class _AppLocalizationsDelegate

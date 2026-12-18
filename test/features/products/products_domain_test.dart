@@ -1,4 +1,10 @@
+import 'dart:math';
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
+import 'package:matjary_admin/features/products/data/datasources/supabase_products_data_source.dart';
+import 'package:matjary_admin/features/products/presentation/widgets/product_widgets.dart';
 import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/features/products/data/models/product_models.dart';
 import 'package:matjary_admin/features/products/data/repositories/products_repository_impl.dart';
@@ -308,6 +314,21 @@ void main() {
       );
     });
 
+    test('unexpected failure message shows the detail', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(
+        productsFailureMessage(
+          l10n,
+          const UnexpectedFailure('RangeError: max was 0'),
+        ),
+        contains('RangeError: max was 0'),
+      );
+      expect(
+        productsFailureMessage(l10n, const UnexpectedFailure()),
+        l10n.genericError,
+      );
+    });
+
     test('constraint violations map to typed failures', () {
       expect(
         mapProductsFailure(
@@ -323,6 +344,19 @@ void main() {
           Exception('23514 new row violates check constraint'),
         ),
         isA<InvalidProductDataFailure>(),
+      );
+    });
+  });
+
+  group('unique image suffix', () {
+    test('web-safe random suffix format', () {
+      // Regression: nextInt(1 << 32) throws on web (1 << 32 == 0),
+      // which broke every image upload before it started.
+      final suffix = uniqueImageSuffix(Random(42), 123456789);
+      expect(suffix, matches(RegExp(r'^123456789-[0-9a-f]{16}$')));
+      expect(
+        uniqueImageSuffix(Random.secure(), 1),
+        matches(RegExp(r'^1-[0-9a-f]{16}$')),
       );
     });
   });

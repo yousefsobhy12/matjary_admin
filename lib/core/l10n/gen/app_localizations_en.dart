@@ -713,4 +713,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String imageUploadFailed(String detail) {
     return 'Image upload failed. Server said: $detail';
   }
+
+  @override
+  String unexpectedErrorDetail(String detail) {
+    return 'Something went wrong: $detail';
+  }
 }

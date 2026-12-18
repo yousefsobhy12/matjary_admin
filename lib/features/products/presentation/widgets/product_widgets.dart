@@ -20,6 +20,15 @@ String productsFailureMessage(AppLocalizations l10n, Failure? failure) {
       detail == null || detail.isEmpty
           ? l10n.genericError
           : l10n.imageUploadFailed(detail),
+    // Show the underlying detail (truncated) instead of a bare
+    // generic message: hiding it cost two diagnosis rounds in S4.
+    // Details are exception/PostgREST text, never tokens.
+    UnexpectedFailure(:final message) =>
+      message == null || message.isEmpty
+          ? l10n.genericError
+          : l10n.unexpectedErrorDetail(
+              message.length > 220 ? '${message.substring(0, 220)}…' : message,
+            ),
     _ => l10n.genericError,
   };
 }

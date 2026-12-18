@@ -704,4 +704,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String imageUploadFailed(String detail) {
     return 'رفع الصورة فشل. رد السيرفر: $detail';
   }
+
+  @override
+  String unexpectedErrorDetail(String detail) {
+    return 'حصلت مشكلة: $detail';
+  }
 }

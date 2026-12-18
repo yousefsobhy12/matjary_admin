@@ -268,9 +268,10 @@ class SupabaseProductsDataSource {
         : existing.map((image) => image.sortOrder).reduce(max) + 1;
     final random = Random.secure();
     for (final image in images) {
-      final unique =
-          '${DateTime.now().microsecondsSinceEpoch}-'
-          '${random.nextInt(1 << 32).toRadixString(16)}';
+      final unique = uniqueImageSuffix(
+        random,
+        DateTime.now().microsecondsSinceEpoch,
+      );
       final path = 'products/${product.slug}/$unique.${image.extension}';
       await _imageStorage.upload(
         path: path,
@@ -329,4 +330,18 @@ class SupabaseProductsDataSource {
     }
     return _fetchImages(productId);
   }
+}
+
+
+/// Unique storage file name suffix: timestamp + 62 random bits.
+///
+/// Web-safe on purpose: on the web `1 << 32` evaluates to 0
+/// (32-bit shift semantics), so `nextInt(1 << 32)` threw
+/// `RangeError: max must be in range 0 < max ≤ 2^32, was 0`
+/// before any upload was attempted — the S4 image-upload bug.
+/// `1 << 31` is exact on web and native alike.
+String uniqueImageSuffix(Random random, int microsecondsSinceEpoch) {
+  final hi = random.nextInt(1 << 31).toRadixString(16).padLeft(8, '0');
+  final lo = random.nextInt(1 << 31).toRadixString(16).padLeft(8, '0');
+  return '$microsecondsSinceEpoch-$hi$lo';
 }
