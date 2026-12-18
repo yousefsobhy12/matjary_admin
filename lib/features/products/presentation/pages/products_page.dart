@@ -10,11 +10,40 @@ import 'package:matjary_admin/features/products/presentation/cubit/products_cubi
 import 'package:matjary_admin/features/products/presentation/cubit/products_state.dart';
 import 'package:matjary_admin/features/products/presentation/widgets/product_widgets.dart';
 
-/// Products list: search + category/status filters over the whole
-/// catalog (client-side), newest first. Tapping a product opens its
-/// editor; activate/deactivate and delete live on the row.
-class ProductsPage extends StatelessWidget {
+/// Products list: server-side search + category/status filters,
+/// lazy-loaded one page at a time with infinite scroll, newest
+/// first. Search mirrors the customer app and starts at two typed
+/// characters. Tapping a product opens its editor;
+/// activate/deactivate and delete live on the row.
+class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
+
+  @override
+  State<ProductsPage> createState() => _ProductsPageState();
+}
+
+class _ProductsPageState extends State<ProductsPage> {
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 600) {
+      context.read<ProductsCubit>().loadMore();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +83,7 @@ class ProductsPage extends StatelessWidget {
         },
         builder: (context, state) {
           return SingleChildScrollView(
+            controller: _scrollController,
             padding: const EdgeInsets.all(32),
             child: Center(
               child: ConstrainedBox(
@@ -177,7 +207,7 @@ class _ProductsContent extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
-    final visible = state.visibleProducts;
+    final visible = state.products;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,6 +229,13 @@ class _ProductsContent extends StatelessWidget {
             ),
           ),
         ),
+        if (state.searchTooShort) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.searchMinChars,
+            style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
+          ),
+        ],
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,
@@ -255,7 +292,11 @@ class _ProductsContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        if (state.products.isEmpty)
+        if (visible.isEmpty &&
+            state.counts.all == 0 &&
+            state.categoryFilter == null &&
+            !state.searchTooShort &&
+            state.query.trim().isEmpty)
           Text(
             l10n.noProductsYet,
             style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
@@ -289,10 +330,70 @@ class _ProductsContent extends StatelessWidget {
                     ),
                   ),
                 ],
+                Divider(height: 1, color: colors.surfaceMuted),
+                _ListFooter(state: state),
               ],
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Bottom of the lazy list: spinner while the next page loads, a
+/// retry row when it failed, a load-more button as a fallback for
+/// short viewports, and the end-of-list note.
+class _ListFooter extends StatelessWidget {
+  const _ListFooter({required this.state});
+
+  final ProductsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Center(
+        child: switch ((
+          state.isLoadingMore,
+          state.loadMoreFailure,
+          state.hasMore,
+        )) {
+          (true, _, _) => const SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          (_, final failure?, _) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  '${l10n.loadMoreFailed} — '
+                  '${productsFailureMessage(l10n, failure)}',
+                  style: textTheme.bodyMedium?.copyWith(color: colors.error),
+                ),
+              ),
+              const SizedBox(width: 12),
+              OutlinedButton(
+                onPressed: () => context.read<ProductsCubit>().loadMore(),
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
+          (_, _, true) => OutlinedButton.icon(
+            onPressed: () => context.read<ProductsCubit>().loadMore(),
+            icon: const Icon(Icons.expand_more),
+            label: Text(l10n.loadMoreProducts),
+          ),
+          _ => Text(
+            l10n.endOfProducts,
+            style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
+          ),
+        },
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
+import 'package:matjary_admin/features/products/domain/search_normalizer.dart';
 
 enum ProductsStatus { loading, loaded, failure }
 
@@ -15,6 +16,12 @@ class ProductsState extends Equatable {
     this.categoryFilter,
     this.statusFilter = ProductStatusFilter.all,
     this.query = '',
+    this.counts = const ProductStatusCounts(),
+    this.totalCount = 0,
+    this.page = 0,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.loadMoreFailure,
     this.failure,
     this.actionFailure,
     this.lastAction,
@@ -25,15 +32,33 @@ class ProductsState extends Equatable {
 
   final ProductsStatus status;
 
-  /// Every product, active and inactive, newest first;
-  /// [visibleProducts] applies the filters on top.
+  /// Pages loaded so far for the current filters, newest first.
+  /// The server already applied search/category/status, so this is
+  /// exactly what the list shows.
   final List<AdminProductSummary> products;
   final List<AdminCategory> categories;
 
   /// Null means "all categories".
   final String? categoryFilter;
   final ProductStatusFilter statusFilter;
+
+  /// Raw typed search text. It only filters once it reaches
+  /// [minProductSearchLength] characters.
   final String query;
+
+  /// Status chip totals for the current search + category.
+  final ProductStatusCounts counts;
+
+  /// Rows matching the full current query on the server.
+  final int totalCount;
+
+  /// Last loaded page index (0-based).
+  final int page;
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  /// A failed next page: the loaded rows stay, with a retry row.
+  final Failure? loadMoreFailure;
   final Failure? failure;
 
   /// Failure of the last toggle/delete, shown as a snackbar.
@@ -48,20 +73,12 @@ class ProductsState extends Equatable {
   /// Product with a toggle/delete in flight.
   final String? busyProductId;
 
-  List<AdminProductSummary> get visibleProducts => filterProducts(
-    products,
-    categoryId: categoryFilter,
-    status: statusFilter,
-    query: query,
-  );
+  /// True while the typed text is a single character: no search
+  /// runs yet, and the page shows the "type two characters" hint.
+  bool get searchTooShort =>
+      query.trim().isNotEmpty && !isProductSearchActive(query);
 
-  int countFor(ProductStatusFilter status) => switch (status) {
-    ProductStatusFilter.all => products.length,
-    ProductStatusFilter.active =>
-      products.where((product) => product.isActive).length,
-    ProductStatusFilter.inactive =>
-      products.where((product) => !product.isActive).length,
-  };
+  int countFor(ProductStatusFilter status) => counts.countFor(status);
 
   String? categoryName(String categoryId, String languageCode) {
     for (final category in categories) {
@@ -78,6 +95,13 @@ class ProductsState extends Equatable {
     bool clearCategoryFilter = false,
     ProductStatusFilter? statusFilter,
     String? query,
+    ProductStatusCounts? counts,
+    int? totalCount,
+    int? page,
+    bool? hasMore,
+    bool? isLoadingMore,
+    Failure? loadMoreFailure,
+    bool clearLoadMoreFailure = false,
     Failure? failure,
     bool clearFailure = false,
     Failure? actionFailure,
@@ -98,6 +122,14 @@ class ProductsState extends Equatable {
           : (categoryFilter ?? this.categoryFilter),
       statusFilter: statusFilter ?? this.statusFilter,
       query: query ?? this.query,
+      counts: counts ?? this.counts,
+      totalCount: totalCount ?? this.totalCount,
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      loadMoreFailure: clearLoadMoreFailure
+          ? null
+          : (loadMoreFailure ?? this.loadMoreFailure),
       failure: clearFailure ? null : (failure ?? this.failure),
       actionFailure: clearActionFailure
           ? null
@@ -119,6 +151,12 @@ class ProductsState extends Equatable {
     categoryFilter,
     statusFilter,
     query,
+    counts,
+    totalCount,
+    page,
+    hasMore,
+    isLoadingMore,
+    loadMoreFailure,
     failure,
     actionFailure,
     lastAction,

@@ -535,7 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveFirstHint =>
-      'Save the product first, then you can add variants and images here.';
+      'Save the product first, then you can add variants here.';
 
   @override
   String get saveProduct => 'Save product';
@@ -547,7 +547,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchOrdersHint => 'Search by customer name or order number';
 
   @override
-  String get searchProductsHint => 'Search by product name or slug';
+  String get searchProductsHint => 'Search by product name';
 
   @override
   String get setupBody =>
@@ -685,4 +685,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String variantsCount(int count) {
     return '$count variants';
   }
+
+  @override
+  String get searchMinChars => 'Type at least two characters to search';
+
+  @override
+  String get endOfProducts => 'You reached the end of the products';
+
+  @override
+  String get loadMoreFailed => 'Could not load more products';
+
+  @override
+  String get productSavedImagesFailed =>
+      'Product saved, but the images could not be uploaded. Add them here and try again.';
+
+  @override
+  String get pickedImagesHint =>
+      'These images upload when you save the product. The first one is the main image.';
+
+  @override
+  String get removePickedImage => 'Remove image';
+
+  @override
+  String get loadMoreProducts => 'Load more products';
 }

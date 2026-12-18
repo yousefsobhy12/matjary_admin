@@ -11,8 +11,9 @@ class ProductsRepositoryImpl implements ProductsRepository {
   final SupabaseProductsDataSource? _dataSource;
 
   @override
-  Future<Either<Failure, ProductsCatalog>> getCatalog() =>
-      _guard((dataSource) => dataSource.fetchCatalog());
+  Future<Either<Failure, ProductsPageResult>> getProductsPage(
+    ProductsQuery query,
+  ) => _guard((dataSource) => dataSource.fetchProductsPage(query));
 
   @override
   Future<Either<Failure, List<AdminCategory>>> getCategories() =>

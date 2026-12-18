@@ -528,7 +528,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveFirstHint =>
-      'احفظ المنتج الأول، وبعدين تقدر تضيف variants وصور من هنا.';
+      'احفظ المنتج الأول، وبعدين تقدر تضيف variants من هنا.';
 
   @override
   String get saveProduct => 'حفظ المنتج';
@@ -540,7 +540,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchOrdersHint => 'دوّر باسم العميل أو رقم الطلب';
 
   @override
-  String get searchProductsHint => 'دوّر باسم المنتج أو الـ slug';
+  String get searchProductsHint => 'دوّر باسم المنتج';
 
   @override
   String get setupBody =>
@@ -676,4 +676,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String variantsCount(int count) {
     return '$count variant';
   }
+
+  @override
+  String get searchMinChars => 'اكتب حرفين على الأقل عشان يبدأ البحث';
+
+  @override
+  String get endOfProducts => 'وصلت لآخر المنتجات';
+
+  @override
+  String get loadMoreFailed => 'مش قادرين نحمّل منتجات أكتر';
+
+  @override
+  String get productSavedImagesFailed =>
+      'المنتج اتحفظ، بس الصور ما اترفعتش. ضيفها من هنا وحاول تاني.';
+
+  @override
+  String get pickedImagesHint =>
+      'الصور دي هتترفع لما تحفظ المنتج. أول صورة هي الرئيسية.';
+
+  @override
+  String get removePickedImage => 'شيل الصورة';
+
+  @override
+  String get loadMoreProducts => 'حمّل منتجات أكتر';
 }

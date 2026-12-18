@@ -8,5 +8,6 @@ class GetProducts {
 
   final ProductsRepository _repository;
 
-  Future<Either<Failure, ProductsCatalog>> call() => _repository.getCatalog();
+  Future<Either<Failure, ProductsPageResult>> call(ProductsQuery query) =>
+      _repository.getProductsPage(query);
 }

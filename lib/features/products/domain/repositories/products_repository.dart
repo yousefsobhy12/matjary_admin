@@ -3,8 +3,11 @@ import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 
 abstract interface class ProductsRepository {
-  /// All products (active and inactive) plus all categories.
-  Future<Either<Failure, ProductsCatalog>> getCatalog();
+  /// One page of products (active and inactive) for [query],
+  /// filtered/searched/paged server-side, with status counts.
+  Future<Either<Failure, ProductsPageResult>> getProductsPage(
+    ProductsQuery query,
+  );
 
   /// Categories only, for the new-product form.
   Future<Either<Failure, List<AdminCategory>>> getCategories();

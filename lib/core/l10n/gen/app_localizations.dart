@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveFirstHint.
   ///
   /// In en, this message translates to:
-  /// **'Save the product first, then you can add variants and images here.'**
+  /// **'Save the product first, then you can add variants here.'**
   String get saveFirstHint;
 
   /// No description provided for @saveProduct.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchProductsHint.
   ///
   /// In en, this message translates to:
-  /// **'Search by product name or slug'**
+  /// **'Search by product name'**
   String get searchProductsHint;
 
   /// No description provided for @setupBody.
@@ -1363,6 +1363,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} variants'**
   String variantsCount(int count);
+
+  /// No description provided for @searchMinChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least two characters to search'**
+  String get searchMinChars;
+
+  /// No description provided for @endOfProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the end of the products'**
+  String get endOfProducts;
+
+  /// No description provided for @loadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more products'**
+  String get loadMoreFailed;
+
+  /// No description provided for @productSavedImagesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Product saved, but the images could not be uploaded. Add them here and try again.'**
+  String get productSavedImagesFailed;
+
+  /// No description provided for @pickedImagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These images upload when you save the product. The first one is the main image.'**
+  String get pickedImagesHint;
+
+  /// No description provided for @removePickedImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get removePickedImage;
+
+  /// No description provided for @loadMoreProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more products'**
+  String get loadMoreProducts;
 }
 
 class _AppLocalizationsDelegate

@@ -321,15 +321,102 @@ class PickedProductImage extends Equatable {
   List<Object?> get props => [name, extension, bytes.length];
 }
 
-/// Everything the products list needs in one load.
-class ProductsCatalog extends Equatable {
-  const ProductsCatalog({required this.products, required this.categories});
+/// One server-side page request for the products list. Filtering,
+/// searching and paging all happen in Postgres, so the dashboard
+/// only ever loads one page at a time (lazy loading) however big
+/// the catalog grows.
+class ProductsQuery extends Equatable {
+  const ProductsQuery({
+    this.page = 0,
+    this.pageSize = defaultPageSize,
+    this.categoryId,
+    this.status = ProductStatusFilter.all,
+    this.searchText = '',
+  });
 
-  final List<AdminProductSummary> products;
-  final List<AdminCategory> categories;
+  static const int defaultPageSize = 20;
+
+  final int page;
+  final int pageSize;
+
+  /// Null means "all categories".
+  final String? categoryId;
+  final ProductStatusFilter status;
+
+  /// Raw typed text; normalization and the two-character minimum
+  /// are applied when the query is built (see search_normalizer).
+  final String searchText;
+
+  ProductsQuery copyWith({
+    int? page,
+    String? categoryId,
+    bool clearCategoryId = false,
+    ProductStatusFilter? status,
+    String? searchText,
+  }) {
+    return ProductsQuery(
+      page: page ?? this.page,
+      pageSize: pageSize,
+      categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
+      status: status ?? this.status,
+      searchText: searchText ?? this.searchText,
+    );
+  }
 
   @override
-  List<Object?> get props => [products, categories];
+  List<Object?> get props => [page, pageSize, categoryId, status, searchText];
+}
+
+/// Active/inactive totals for the status chips. They respect the
+/// current search and category filter, but not the status filter
+/// itself, so each chip shows what tapping it would reveal.
+class ProductStatusCounts extends Equatable {
+  const ProductStatusCounts({this.active = 0, this.inactive = 0});
+
+  final int active;
+  final int inactive;
+
+  int get all => active + inactive;
+
+  int countFor(ProductStatusFilter status) => switch (status) {
+    ProductStatusFilter.all => all,
+    ProductStatusFilter.active => active,
+    ProductStatusFilter.inactive => inactive,
+  };
+
+  ProductStatusCounts copyWith({int? active, int? inactive}) {
+    return ProductStatusCounts(
+      active: active ?? this.active,
+      inactive: inactive ?? this.inactive,
+    );
+  }
+
+  @override
+  List<Object?> get props => [active, inactive];
+}
+
+/// One loaded page plus the totals the list UI needs.
+class ProductsPageResult extends Equatable {
+  const ProductsPageResult({
+    required this.products,
+    required this.totalCount,
+    required this.page,
+    required this.pageSize,
+    required this.counts,
+  });
+
+  final List<AdminProductSummary> products;
+
+  /// Rows matching the full query (search + category + status).
+  final int totalCount;
+  final int page;
+  final int pageSize;
+  final ProductStatusCounts counts;
+
+  bool get hasMore => (page + 1) * pageSize < totalCount;
+
+  @override
+  List<Object?> get props => [products, totalCount, page, pageSize, counts];
 }
 
 /// Everything the product editor needs in one load.
@@ -353,32 +440,6 @@ class AdminProductDetails extends Equatable {
 }
 
 enum ProductStatusFilter { all, active, inactive }
-
-/// Client-side list filtering, like orders: the catalog is small
-/// (tens of products), so one fetch + local filter/search is honest
-/// and instant.
-List<AdminProductSummary> filterProducts(
-  List<AdminProductSummary> products, {
-  String? categoryId,
-  ProductStatusFilter status = ProductStatusFilter.all,
-  String query = '',
-}) {
-  final term = query.trim().toLowerCase();
-  return [
-    for (final product in products)
-      if ((categoryId == null || product.categoryId == categoryId) &&
-          switch (status) {
-            ProductStatusFilter.all => true,
-            ProductStatusFilter.active => product.isActive,
-            ProductStatusFilter.inactive => !product.isActive,
-          } &&
-          (term.isEmpty ||
-              product.nameAr.toLowerCase().contains(term) ||
-              product.nameEn.toLowerCase().contains(term) ||
-              product.slug.toLowerCase().contains(term)))
-        product,
-  ];
-}
 
 /// URL-safe slug from an English product name:
 /// "Samsung Galaxy S10!" -> "samsung-galaxy-s10".

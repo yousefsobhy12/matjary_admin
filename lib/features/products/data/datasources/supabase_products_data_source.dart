@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:matjary_admin/features/products/data/models/product_models.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
+import 'package:matjary_admin/features/products/domain/search_normalizer.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Catalog reads/writes through the S4 admin policies. The browser
@@ -16,7 +17,6 @@ class SupabaseProductsDataSource {
 
   final SupabaseClient _client;
 
-  static const int _productsLimit = 500;
   static const String _imageBucket = 'product-images';
 
   static const String _summaryColumns =
@@ -52,22 +52,72 @@ class SupabaseProductsDataSource {
     return [for (final row in rows) categoryFromMap(row)];
   }
 
-  Future<ProductsCatalog> fetchCatalog() async {
+  /// One page of the catalog, newest first. Search, category and
+  /// status filters and the page window all run in Postgres, so
+  /// the list lazy-loads instead of fetching the whole catalog.
+  /// Search matches either language's normalized name exactly like
+  /// the customer app (ايفون / أيفون / آيفون are the same term),
+  /// and only starts at two typed characters.
+  Future<ProductsPageResult> fetchProductsPage(ProductsQuery query) async {
+    final term = productSearchTerm(query.searchText);
+
+    PostgrestFilterBuilder<List<Map<String, dynamic>>> filtered(
+      String columns, {
+      bool? isActive,
+    }) {
+      var filter = _client.from('products').select(columns);
+      if (query.categoryId != null) {
+        filter = filter.eq('category_id', query.categoryId!);
+      }
+      if (isActive != null) {
+        filter = filter.eq('is_active', isActive);
+      }
+      if (term.isNotEmpty) {
+        filter = filter.or(
+          'name_ar_search.ilike.*$term*,name_en_search.ilike.*$term*',
+        );
+      }
+      return filter;
+    }
+
+    final statusActive = switch (query.status) {
+      ProductStatusFilter.all => null,
+      ProductStatusFilter.active => true,
+      ProductStatusFilter.inactive => false,
+    };
+    final from = query.page * query.pageSize;
+
+    // Page rows + exact total in one request; the two chip counts
+    // are head-only count queries respecting search + category
+    // (not the status filter, so each chip previews its own list).
     final results = await Future.wait<Object?>([
-      _client
-          .from('products')
-          .select(_summaryColumns)
+      filtered(_summaryColumns, isActive: statusActive)
+          // id breaks created_at ties (seed rows share a timestamp)
+          // so pages never duplicate or skip a row.
           .order('created_at', ascending: false)
-          .limit(_productsLimit),
-      fetchCategories(),
+          .order('id', ascending: false)
+          .range(from, from + query.pageSize - 1)
+          .count(CountOption.exact),
+      filtered('id', isActive: true).count(CountOption.exact),
+      filtered('id', isActive: false).count(CountOption.exact),
     ]);
-    final rows = results[0] as List<Map<String, dynamic>>;
-    return ProductsCatalog(
+    final page = results[0] as PostgrestResponse<List<Map<String, dynamic>>>;
+    final active = results[1] as PostgrestResponse<List<Map<String, dynamic>>>;
+    final inactive =
+        results[2] as PostgrestResponse<List<Map<String, dynamic>>>;
+
+    return ProductsPageResult(
       products: [
-        for (final row in rows)
+        for (final row in page.data)
           productSummaryFromMap(row, imageUrlFor: _imageUrlOrNull),
       ],
-      categories: results[1] as List<AdminCategory>,
+      totalCount: page.count,
+      page: query.page,
+      pageSize: query.pageSize,
+      counts: ProductStatusCounts(
+        active: active.count,
+        inactive: inactive.count,
+      ),
     );
   }
 
