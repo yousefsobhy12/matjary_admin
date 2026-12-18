@@ -27,13 +27,16 @@ S4 (products) are in place:
   delivery tracking). Status actions -- confirm, prepare, ship,
   deliver, cancel -- move the order through the admin RPC below, so
   the customer's tracking in the Matjary app moves with the dashboard.
-- Products page: the whole catalog (active and inactive) with search
-  and category/status filters, and a product editor -- Arabic/English
-  names and descriptions, price and compare-at (pre-discount) price,
-  stock, category, featured/active switches, variants (size/color,
-  price difference, stock) and image upload/reorder/delete on the
-  same product-images bucket the customer app reads. Changes appear
-  in the Matjary app immediately.
+- Products page: the catalog (active and inactive) lazy-loaded one
+  server-side page at a time with infinite scroll, search that
+  mirrors the customer app exactly (Arabic letter variants match,
+  starting at two typed characters) and category/status filters,
+  and a product editor -- Arabic/English names and descriptions,
+  price and compare-at (pre-discount) price, stock, category,
+  featured/active switches, variants (size/color, price
+  difference, stock) and images picked right on the add page and
+  uploaded on save, on the same product-images bucket the customer
+  app reads. Changes appear in the Matjary app immediately.
 - The admin-role, admin-orders and admin-products migrations (below)
   applied to the shared backend and verified live.
 

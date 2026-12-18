@@ -4,6 +4,7 @@ import 'package:matjary_admin/features/products/data/models/product_models.dart'
 import 'package:matjary_admin/features/products/data/repositories/products_repository_impl.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 import 'package:matjary_admin/features/products/domain/product_form_validation.dart';
+import 'package:matjary_admin/features/products/domain/search_normalizer.dart';
 
 AdminProductSummary _summary({
   String id = 'p1',
@@ -45,40 +46,56 @@ void main() {
     });
   });
 
-  group('filterProducts', () {
-    final products = [
-      _summary(),
-      _summary(
-        id: 'p2',
-        categoryId: 'c2',
-        slug: 'shoes',
-        nameAr: 'حذاء',
-        nameEn: 'Shoes',
-        isActive: false,
-      ),
-    ];
-
-    test('filters by status', () {
-      expect(
-        filterProducts(products, status: ProductStatusFilter.active),
-        hasLength(1),
-      );
-      expect(
-        filterProducts(products, status: ProductStatusFilter.inactive),
-        hasLength(1),
-      );
-      expect(filterProducts(products), hasLength(2));
+  group('search normalizer (mobile parity)', () {
+    test('Arabic letter variants normalize to one form', () {
+      expect(normalizeSearchText('ايفون'), normalizeSearchText('أيفون'));
+      expect(normalizeSearchText('ايفون'), normalizeSearchText('آيفون'));
+      expect(normalizeSearchText('إلكترونيات'), 'الكترونيات');
+      expect(normalizeSearchText('مدرسة'), normalizeSearchText('مدرسه'));
+      expect(normalizeSearchText('موسى'), normalizeSearchText('موسي'));
+      expect(normalizeSearchText('سؤال'), normalizeSearchText('سوال'));
+      expect(normalizeSearchText('رئيس'), normalizeSearchText('رييس'));
     });
 
-    test('filters by category', () {
-      expect(filterProducts(products, categoryId: 'c2').single.id, 'p2');
+    test('digits, diacritics, tatweel and case', () {
+      expect(normalizeSearchText('١٢٣'), '123');
+      expect(normalizeSearchText('۱۲۳'), '123');
+      expect(normalizeSearchText('سَامْسُونج'), 'سامسونج');
+      expect(normalizeSearchText('ســامسونج'), 'سامسونج');
+      expect(normalizeSearchText('iPhone'), 'iphone');
     });
 
-    test('searches Arabic, English and slug', () {
-      expect(filterProducts(products, query: 'حذاء').single.id, 'p2');
-      expect(filterProducts(products, query: 'phone').single.id, 'p1');
-      expect(filterProducts(products, query: 'SHOES').single.id, 'p2');
-      expect(filterProducts(products, query: 'nothing'), isEmpty);
+    test('search term needs two characters and strips syntax', () {
+      expect(productSearchTerm('ا'), '');
+      expect(productSearchTerm(' a '), '');
+      expect(productSearchTerm(''), '');
+      expect(productSearchTerm('اي'), 'اي');
+      expect(productSearchTerm('أي'), 'اي');
+      expect(productSearchTerm('a%b_c(d)'), 'abcd');
+      expect(isProductSearchActive('اب'), isTrue);
+      expect(isProductSearchActive('ا'), isFalse);
+    });
+
+    test('page result hasMore math', () {
+      const page = ProductsPageResult(
+        products: [],
+        totalCount: 55,
+        page: 0,
+        pageSize: 20,
+        counts: ProductStatusCounts(active: 50, inactive: 5),
+      );
+      expect(page.hasMore, isTrue);
+      expect(page.counts.all, 55);
+      expect(
+        const ProductsPageResult(
+          products: [],
+          totalCount: 55,
+          page: 2,
+          pageSize: 20,
+          counts: ProductStatusCounts(),
+        ).hasMore,
+        isFalse,
+      );
     });
   });
 

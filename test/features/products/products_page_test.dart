@@ -73,17 +73,28 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    when(() => repository.getCatalog()).thenAnswer(
-      (_) async => Right(
-        ProductsCatalog(
-          products: [
-            _summary(),
-            _summary(id: 'p2', nameAr: 'منتج موقوف', isActive: false),
-          ],
-          categories: const [_category],
+    when(() => repository.getCategories())
+        .thenAnswer((_) async => const Right([_category]));
+    when(() => repository.getProductsPage(any())).thenAnswer((invocation) {
+      final query = invocation.positionalArguments.single as ProductsQuery;
+      final inactiveOnly = query.status == ProductStatusFilter.inactive;
+      return Future.value(
+        Right(
+          ProductsPageResult(
+            products: inactiveOnly
+                ? [_summary(id: 'p2', nameAr: 'منتج موقوف', isActive: false)]
+                : [
+                    _summary(),
+                    _summary(id: 'p2', nameAr: 'منتج موقوف', isActive: false),
+                  ],
+            totalCount: inactiveOnly ? 1 : 2,
+            page: 0,
+            pageSize: ProductsQuery.defaultPageSize,
+            counts: const ProductStatusCounts(active: 1, inactive: 1),
+          ),
         ),
-      ),
-    );
+      );
+    });
 
     await tester.pumpWidget(
       _app(
@@ -138,7 +149,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('منتج جديد'), findsOneWidget);
-    // Variants/images unlock only after the first save.
+    // Images can be picked right on the add page, before saving.
+    expect(find.text('إضافة صور'), findsOneWidget);
+    expect(find.textContaining('هتترفع لما تحفظ المنتج'), findsOneWidget);
+    // Variants still unlock only after the first save.
     expect(find.textContaining('احفظ المنتج الأول'), findsOneWidget);
 
     await tester.ensureVisible(find.text('حفظ المنتج'));
@@ -217,6 +231,7 @@ void main() {
   });
 
   setUpAll(() {
+    registerFallbackValue(const ProductsQuery());
     registerFallbackValue(
       const ProductDraft(
         categoryId: 'c1',

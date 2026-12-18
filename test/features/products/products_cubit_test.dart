@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -51,6 +54,25 @@ const _product = AdminProduct(
   isActive: true,
 );
 
+ProductsPageResult _page(
+  List<AdminProductSummary> products, {
+  int totalCount = 2,
+  int page = 0,
+  int pageSize = ProductsQuery.defaultPageSize,
+  ProductStatusCounts counts = const ProductStatusCounts(
+    active: 1,
+    inactive: 1,
+  ),
+}) {
+  return ProductsPageResult(
+    products: products,
+    totalCount: totalCount,
+    page: page,
+    pageSize: pageSize,
+    counts: counts,
+  );
+}
+
 void main() {
   late _MockProductsRepository repository;
 
@@ -64,20 +86,19 @@ void main() {
   );
 
   group('ProductsCubit', () {
+    void stubFirstPage() {
+      when(() => repository.getCategories())
+          .thenAnswer((_) async => const Right([_category]));
+      when(() => repository.getProductsPage(any())).thenAnswer(
+        (_) async =>
+            Right(_page([_summary(), _summary(id: 'p2', isActive: false)])),
+      );
+    }
+
     blocTest<ProductsCubit, ProductsState>(
-      'load emits the catalog',
+      'load emits the first page with counts',
       build: () {
-        when(() => repository.getCatalog()).thenAnswer(
-          (_) async => Right(
-            ProductsCatalog(
-              products: [
-                _summary(),
-                _summary(id: 'p2', isActive: false),
-              ],
-              categories: const [_category],
-            ),
-          ),
-        );
+        stubFirstPage();
         return buildListCubit();
       },
       act: (cubit) => cubit.load(),
@@ -94,46 +115,140 @@ void main() {
               (state) => state.countFor(ProductStatusFilter.inactive),
               'inactive count',
               1,
-            ),
+            )
+            .having((state) => state.hasMore, 'hasMore', isFalse),
       ],
     );
 
-    blocTest<ProductsCubit, ProductsState>(
-      'filters and search narrow the visible list',
-      build: () {
-        when(() => repository.getCatalog()).thenAnswer(
-          (_) async => Right(
-            ProductsCatalog(
-              products: [
-                _summary(),
-                _summary(id: 'p2', isActive: false),
-              ],
-              categories: const [_category],
-            ),
+    test('loadMore appends the next page and de-dupes', () async {
+      when(() => repository.getCategories())
+          .thenAnswer((_) async => const Right([_category]));
+      final queries = <ProductsQuery>[];
+      when(() => repository.getProductsPage(any())).thenAnswer((invocation) {
+        final query = invocation.positionalArguments.single as ProductsQuery;
+        queries.add(query);
+        return Future.value(
+          Right(
+            query.page == 0
+                ? _page([_summary()], totalCount: 3, pageSize: 2)
+                : _page(
+                    [_summary(), _summary(id: 'p2')],
+                    totalCount: 3,
+                    page: 1,
+                    pageSize: 2,
+                  ),
           ),
         );
-        return buildListCubit();
-      },
-      act: (cubit) async {
-        await cubit.load();
-        cubit.setStatusFilter(ProductStatusFilter.inactive);
-      },
-      verify: (cubit) {
-        expect(cubit.state.visibleProducts.single.id, 'p2');
-      },
-    );
+      });
+      final cubit = buildListCubit();
+      await cubit.load();
+      expect(cubit.state.hasMore, isTrue);
+      await cubit.loadMore();
+      expect(queries.map((query) => query.page), [0, 1]);
+      expect(cubit.state.products.map((product) => product.id), [
+        'p1',
+        'p2',
+      ]);
+      expect(cubit.state.hasMore, isFalse);
+      await cubit.close();
+    });
+
+    test('status filter reloads page zero server-side', () async {
+      when(() => repository.getCategories())
+          .thenAnswer((_) async => const Right([_category]));
+      final queries = <ProductsQuery>[];
+      when(() => repository.getProductsPage(any())).thenAnswer((invocation) {
+        final query = invocation.positionalArguments.single as ProductsQuery;
+        queries.add(query);
+        return Future.value(
+          Right(
+            query.status == ProductStatusFilter.inactive
+                ? _page([_summary(id: 'p2', isActive: false)], totalCount: 1)
+                : _page([_summary(), _summary(id: 'p2', isActive: false)]),
+          ),
+        );
+      });
+      final cubit = buildListCubit();
+      await cubit.load();
+      cubit.setStatusFilter(ProductStatusFilter.inactive);
+      await Future<void>.delayed(Duration.zero);
+      expect(queries.last.status, ProductStatusFilter.inactive);
+      expect(queries.last.page, 0);
+      expect(cubit.state.products.single.id, 'p2');
+      await cubit.close();
+    });
+
+    test('search waits for two characters, then debounces', () async {
+      when(() => repository.getCategories())
+          .thenAnswer((_) async => const Right([_category]));
+      final queries = <ProductsQuery>[];
+      when(() => repository.getProductsPage(any())).thenAnswer((invocation) {
+        queries.add(invocation.positionalArguments.single as ProductsQuery);
+        return Future.value(Right(_page([_summary()], totalCount: 1)));
+      });
+      final cubit = buildListCubit();
+      await cubit.load();
+      expect(queries, hasLength(1));
+
+      // One character: hint state, no request even after debounce.
+      cubit.setQuery('ا');
+      expect(cubit.state.searchTooShort, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      expect(queries, hasLength(1));
+
+      // Two characters: one debounced request with the raw text
+      // (normalization happens when the server query is built).
+      cubit.setQuery('أي');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(queries, hasLength(1));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(queries, hasLength(2));
+      expect(queries.last.searchText, 'أي');
+      expect(queries.last.page, 0);
+
+      // Dropping back below two characters clears the search.
+      cubit.setQuery('ا');
+      await Future<void>.delayed(Duration.zero);
+      expect(queries, hasLength(3));
+      expect(queries.last.searchText, '');
+      await cubit.close();
+    });
+
+    test('stale page response never overwrites a newer filter', () async {
+      when(() => repository.getCategories())
+          .thenAnswer((_) async => const Right([_category]));
+      final completers = <Completer<Either<Failure, ProductsPageResult>>>[];
+      when(() => repository.getProductsPage(any())).thenAnswer((_) {
+        final completer = Completer<Either<Failure, ProductsPageResult>>();
+        completers.add(completer);
+        return completer.future;
+      });
+      final cubit = buildListCubit();
+      final loading = cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      completers[0].complete(Right(_page([_summary()], totalCount: 1)));
+      await loading;
+
+      cubit.setStatusFilter(ProductStatusFilter.active);
+      cubit.setStatusFilter(ProductStatusFilter.inactive);
+      await Future<void>.delayed(Duration.zero);
+      // Newer request answers first...
+      completers[2].complete(
+        Right(_page([_summary(id: 'p2', isActive: false)], totalCount: 1)),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.products.single.id, 'p2');
+      // ...then the stale one lands and must be ignored.
+      completers[1].complete(Right(_page([_summary()], totalCount: 1)));
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.products.single.id, 'p2');
+      await cubit.close();
+    });
 
     blocTest<ProductsCubit, ProductsState>(
-      'toggleActive flips the row and announces',
+      'toggleActive flips the row, counts and announces',
       build: () {
-        when(() => repository.getCatalog()).thenAnswer(
-          (_) async => Right(
-            ProductsCatalog(
-              products: [_summary()],
-              categories: const [_category],
-            ),
-          ),
-        );
+        stubFirstPage();
         when(() => repository.setProductActive('p1', false))
             .thenAnswer((_) async => const Right(null));
         return buildListCubit();
@@ -143,7 +258,9 @@ void main() {
         await cubit.toggleActive(_summary());
       },
       verify: (cubit) {
-        expect(cubit.state.products.single.isActive, isFalse);
+        expect(cubit.state.products.first.isActive, isFalse);
+        expect(cubit.state.counts.active, 0);
+        expect(cubit.state.counts.inactive, 2);
         expect(cubit.state.lastAction, ProductsAction.deactivated);
       },
     );
@@ -151,14 +268,7 @@ void main() {
     blocTest<ProductsCubit, ProductsState>(
       'delete refused for a product with orders keeps the row',
       build: () {
-        when(() => repository.getCatalog()).thenAnswer(
-          (_) async => Right(
-            ProductsCatalog(
-              products: [_summary()],
-              categories: const [_category],
-            ),
-          ),
-        );
+        stubFirstPage();
         when(() => repository.deleteProduct('p1'))
             .thenAnswer((_) async => const Left(ProductHasOrdersFailure()));
         return buildListCubit();
@@ -168,22 +278,15 @@ void main() {
         await cubit.deleteProduct(_summary());
       },
       verify: (cubit) {
-        expect(cubit.state.products, hasLength(1));
+        expect(cubit.state.products, hasLength(2));
         expect(cubit.state.actionFailure, isA<ProductHasOrdersFailure>());
       },
     );
 
     blocTest<ProductsCubit, ProductsState>(
-      'delete success removes the row',
+      'delete success removes the row and drops the counts',
       build: () {
-        when(() => repository.getCatalog()).thenAnswer(
-          (_) async => Right(
-            ProductsCatalog(
-              products: [_summary()],
-              categories: const [_category],
-            ),
-          ),
-        );
+        stubFirstPage();
         when(() => repository.deleteProduct('p1'))
             .thenAnswer((_) async => const Right([]));
         return buildListCubit();
@@ -193,7 +296,9 @@ void main() {
         await cubit.deleteProduct(_summary());
       },
       verify: (cubit) {
-        expect(cubit.state.products, isEmpty);
+        expect(cubit.state.products.single.id, 'p2');
+        expect(cubit.state.counts.all, 1);
+        expect(cubit.state.totalCount, 1);
         expect(cubit.state.lastAction, ProductsAction.deleted);
       },
     );
@@ -265,6 +370,118 @@ void main() {
       verify: (cubit) {
         expect(cubit.state.savedProductId, 'p1');
         expect(cubit.state.lastAction, ProductEditorAction.saved);
+      },
+    );
+
+    blocTest<ProductEditorCubit, ProductEditorState>(
+      'create uploads picked images in order after saving',
+      build: () {
+        when(() => repository.getCategories())
+            .thenAnswer((_) async => const Right([_category]));
+        when(() => repository.createProduct(any()))
+            .thenAnswer((_) async => const Right(_product));
+        when(() => repository.uploadImages(any(), any())).thenAnswer(
+          (_) async => const Right([
+            ProductImage(
+              id: 'i1',
+              productId: 'p1',
+              storagePath: 'products/phone-x/a.png',
+              sortOrder: 0,
+              url: 'https://example.com/a.png',
+            ),
+          ]),
+        );
+        return buildEditor(productId: null);
+      },
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.saveProduct(
+          const ProductDraft(
+            categoryId: 'c1',
+            slug: 'phone-x',
+            nameAr: 'هاتف',
+            nameEn: 'Phone X',
+            descriptionAr: 'وصف',
+            descriptionEn: 'Description',
+            price: 800,
+            stock: 10,
+            isFeatured: false,
+            isActive: true,
+          ),
+          pendingImages: [
+            PickedProductImage(
+              name: 'a.png',
+              extension: 'png',
+              bytes: Uint8List.fromList([1, 2, 3]),
+            ),
+            PickedProductImage(
+              name: 'b.jpg',
+              extension: 'jpg',
+              bytes: Uint8List.fromList([4, 5]),
+            ),
+          ],
+        );
+      },
+      verify: (cubit) {
+        expect(cubit.state.savedProductId, 'p1');
+        expect(cubit.state.imageUploadFailedAfterCreate, isFalse);
+        expect(cubit.state.details!.images, hasLength(1));
+        final captured = verify(
+          () => repository.uploadImages(captureAny(), captureAny()),
+        ).captured;
+        expect((captured[0] as AdminProduct).id, 'p1');
+        expect(
+          (captured[1] as List<PickedProductImage>).map((image) => image.name),
+          ['a.png', 'b.jpg'],
+        );
+      },
+    );
+
+    blocTest<ProductEditorCubit, ProductEditorState>(
+      'image upload failure after create keeps the product, no duplicate',
+      build: () {
+        when(() => repository.getCategories())
+            .thenAnswer((_) async => const Right([_category]));
+        when(() => repository.createProduct(any()))
+            .thenAnswer((_) async => const Right(_product));
+        when(() => repository.uploadImages(any(), any()))
+            .thenAnswer((_) async => const Left(NetworkFailure()));
+        when(() => repository.updateProduct(any(), any()))
+            .thenAnswer((_) async => const Right(_product));
+        return buildEditor(productId: null);
+      },
+      act: (cubit) async {
+        await cubit.load();
+        const draft = ProductDraft(
+          categoryId: 'c1',
+          slug: 'phone-x',
+          nameAr: 'هاتف',
+          nameEn: 'Phone X',
+          descriptionAr: 'وصف',
+          descriptionEn: 'Description',
+          price: 800,
+          stock: 10,
+          isFeatured: false,
+          isActive: true,
+        );
+        await cubit.saveProduct(
+          draft,
+          pendingImages: [
+            PickedProductImage(
+              name: 'a.png',
+              extension: 'png',
+              bytes: Uint8List.fromList([1]),
+            ),
+          ],
+        );
+        expect(cubit.state.savedProductId, 'p1');
+        expect(cubit.state.imageUploadFailedAfterCreate, isTrue);
+        // Saving again updates the created product, never re-creates.
+        await cubit.saveProduct(draft);
+      },
+      verify: (cubit) {
+        verify(() => repository.createProduct(any())).called(1);
+        verify(() => repository.updateProduct('p1', any())).called(1);
       },
     );
 
@@ -376,5 +593,8 @@ void main() {
     registerFallbackValue(
       const VariantDraft(sku: 'x', priceDelta: 0, stock: 1, isActive: true),
     );
+    registerFallbackValue(const ProductsQuery());
+    registerFallbackValue(_product);
+    registerFallbackValue(<PickedProductImage>[]);
   });
 }
