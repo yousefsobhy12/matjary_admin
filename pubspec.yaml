@@ -1,7 +1,7 @@
 name: matjary_admin
 description: "Matjary Admin Dashboard - Flutter Web store management on the Matjary Supabase backend."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0

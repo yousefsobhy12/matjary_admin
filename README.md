@@ -5,10 +5,27 @@ the Arabic/English/Spanish e-commerce app. The dashboard and the customer app
 share one Supabase backend, so together they form a single store package:
 customer app + store management.
 
+## Screenshots
+
+Rendered from the real screens with sample data only -- no real
+customer names, phones or orders. Regenerate them with the harness
+in `test/screenshots/generate_screenshots_test.dart`.
+
+| Overview (Arabic, light) | Orders (Arabic, light) |
+| --- | --- |
+| ![Overview](docs/screenshots/01-overview-ar-light.png) | ![Orders](docs/screenshots/02-orders-ar-light.png) |
+| Products (Arabic, light) | Offers (Arabic, light) |
+| ![Products](docs/screenshots/03-products-ar-light.png) | ![Offers](docs/screenshots/04-offers-ar-light.png) |
+| Customers (Arabic, light) | Overview (English, dark) |
+| ![Customers](docs/screenshots/05-customers-ar-light.png) | ![Overview dark](docs/screenshots/06-overview-en-dark.png) |
+
 ## Status
 
-S1 (setup + admin auth), S2 (overview), S3 (orders),
-S4 (products) and S5 (offers + shipping) are in place:
+Complete: all six planned sessions are in place -- S1 (setup +
+admin auth), S2 (overview), S3 (orders), S4 (products),
+S5 (offers + shipping) and S6 (customers + release). The Arabic UI
+is Modern Standard Arabic (فصحى) throughout. A short write-up of
+the build is in [docs/case-study.md](docs/case-study.md).
 
 - Admin sign-in with a route guard: signed-out visitors get the login
   screen, regular customer accounts get a clear not-authorized screen and
@@ -48,12 +65,22 @@ S4 (products) and S5 (offers + shipping) are in place:
   Arabic/English name, and per-governorate editing of the fee,
   delivery window and active flag. New fees apply to new orders
   only; deactivating a governorate stops customers ordering to it.
+- Customers page (read-only): registered customers newest first
+  with search by name or phone (same Arabic normalization and
+  400ms debounce as products), order count and total spend per
+  customer -- cancelled orders count as orders but are excluded
+  from spend -- plus store totals. A customer details page shows
+  their profile, saved addresses (default first) and orders, each
+  linking to the order details page. Admin accounts are not
+  listed as customers. There is no email column: `profiles` does
+  not store one and the auth email is not client-readable, so the
+  page shows name, phone and registration date instead of
+  inventing a source.
 - The admin-role, admin-orders, admin-products and
   admin-offers/shipping migrations (below) applied to the shared
-  backend and verified live.
-
-Customers is still a placeholder and lands in the following
-session.
+  backend and verified live. Customers needed no migration: the
+  S1 admin read policies already cover profiles, addresses and
+  orders.
 
 ## Stack
 
@@ -145,6 +172,47 @@ deleting a product with orders must fail, a customer must not read or
 write promo codes or shipping rates while an admin-created code still
 validates for them, deleting a used promo code must fail, and anon
 must not execute the admin RPCs.
+
+## Known limits
+
+Honest edges of a demo store package, stated plainly:
+
+- Payments run in Paymob **test mode** (card confirmed end to end;
+  the wallet integration is blocked on Paymob's side and parked).
+  No real money moves.
+- Cancelling a paid order from the dashboard does **not** issue a
+  Paymob refund; refunding stays a manual store action.
+- A promo code that was used in orders cannot be deleted, only
+  deactivated -- order history stays linked to it. The same rule
+  protects products with orders.
+- Courier tracking is a demo simulation: the dashboard's status
+  changes sync the tracking row, and `simulate_courier_step` only
+  nudges the courier pin while an order is shipped. It **must be
+  removed before any real production use**, and the courier
+  name/number are demo defaults.
+- Lists are demo-scale capped: latest 200 orders, 500 customers
+  with their latest 1,000 orders folded into the totals, 200
+  orders on a customer details page. Products lazy-load
+  server-side without a cap. There is no realtime refresh; pages
+  reload on visit and via the refresh button.
+- One admin role only -- no multi-level permissions, accounting
+  reports or Excel export (deliberately out of the MVP).
+- The backend is Supabase's free tier, shared with the customer
+  app.
+
+## Deployment
+
+The dashboard is a static Flutter Web build, so any static host
+works. The planned zero-cost route is GitHub Pages from this
+public repo: a GitHub Actions workflow
+(`.github/workflows/deploy-pages.yml`) analyzes, tests and builds
+with `--base-href /matjary_admin/`, reading the public Supabase
+URL and publishable key from repository Actions variables
+(`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` -- public client
+configuration, protected by RLS; never the service-role key).
+Hash-based routing means no SPA fallback rules are needed, and
+the login guard plus Postgres RLS are what protect the data --
+anyone can open the page, only the admin account gets in.
 
 ## First admin bootstrap
 
