@@ -341,7 +341,9 @@ class _FilterChip extends StatelessWidget {
         duration: reduceMotion
             ? Duration.zero
             : const Duration(milliseconds: 200),
-        style: TextStyle(
+        // Inherit the theme font (family + size) instead of a bare
+        // TextStyle, so Arabic labels keep the app font everywhere.
+        style: Theme.of(context).textTheme.labelLarge!.copyWith(
           color: selected ? colors.onPrimary : colors.textPrimary,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
