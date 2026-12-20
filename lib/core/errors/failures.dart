@@ -58,6 +58,13 @@ final class UnexpectedFailure extends Failure {
   List<Object?> get props => [message];
 }
 
+/// No such customer, or the id belongs to an admin account
+/// (`matjary:customer_not_found`); admins are not listed as
+/// customers.
+final class CustomerNotFoundFailure extends Failure {
+  const CustomerNotFoundFailure();
+}
+
 /// No such product (`matjary:product_not_found`).
 final class ProductNotFoundFailure extends Failure {
   const ProductNotFoundFailure();

@@ -9,6 +9,13 @@ import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/customers/data/datasources/supabase_customers_data_source.dart';
+import 'package:matjary_admin/features/customers/data/repositories/customers_repository_impl.dart';
+import 'package:matjary_admin/features/customers/domain/repositories/customers_repository.dart';
+import 'package:matjary_admin/features/customers/domain/usecases/get_customer_details.dart';
+import 'package:matjary_admin/features/customers/domain/usecases/get_customers.dart';
+import 'package:matjary_admin/features/customers/presentation/cubit/customer_details_cubit.dart';
+import 'package:matjary_admin/features/customers/presentation/cubit/customers_cubit.dart';
 import 'package:matjary_admin/features/offers/data/datasources/supabase_offers_data_source.dart';
 import 'package:matjary_admin/features/offers/data/repositories/offers_repository_impl.dart';
 import 'package:matjary_admin/features/offers/domain/repositories/offers_repository.dart';
@@ -136,6 +143,25 @@ Future<void> configureDependencies({
     () => ShippingCubit(
       getShippingRates: GetShippingRates(getIt<ShippingRepository>()),
       repository: getIt<ShippingRepository>(),
+    ),
+  );
+
+  getIt.registerSingleton<CustomersRepository>(
+    CustomersRepositoryImpl(
+      supabaseClient == null
+          ? null
+          : SupabaseCustomersDataSource(supabaseClient),
+    ),
+  );
+  getIt.registerFactory<CustomersCubit>(
+    () => CustomersCubit(
+      getCustomers: GetCustomers(getIt<CustomersRepository>()),
+    ),
+  );
+  getIt.registerFactoryParam<CustomerDetailsCubit, String, void>(
+    (customerId, _) => CustomerDetailsCubit(
+      customerId: customerId,
+      getCustomerDetails: GetCustomerDetails(getIt<CustomersRepository>()),
     ),
   );
 

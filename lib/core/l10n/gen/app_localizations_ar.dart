@@ -96,12 +96,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get city => 'المدينة';
 
   @override
-  String get comingSoonBody => 'هذا القسم قيد الإنشاء وسيعمل في جلسة لاحقة.';
-
-  @override
-  String get comingSoonTitle => 'قريباً';
-
-  @override
   String get compareAtPrice => 'السعر قبل الخصم (ج.م.، اختياري)';
 
   @override
@@ -336,7 +330,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noTrackingYet => 'لا يوجد تتبع بعد. يبدأ عند تأكيد الطلب.';
 
   @override
-  String get notAdminError => 'هذا الحساب ليس حساب إدارة، لذلك لم يتغير الطلب.';
+  String get notAdminError =>
+      'هذا الحساب ليس حساب إدارة، لذلك لم يُنفّذ الإجراء.';
 
   @override
   String get notAuthorizedBody =>
@@ -991,4 +986,69 @@ class AppLocalizationsAr extends AppLocalizations {
   String deliveryWindowSameDay(int days) {
     return '$days أيام';
   }
+
+  @override
+  String get customersSubtitle =>
+      'عملاء المتجر المسجلون، الأحدث تسجيلاً أولاً. افتح أي عميل لعرض عناوينه وطلباته. هذا القسم للقراءة فقط.';
+
+  @override
+  String get searchCustomersHint => 'ابحث بالاسم أو رقم الهاتف';
+
+  @override
+  String get customersLoadError => 'تعذّر تحميل العملاء.';
+
+  @override
+  String get customerDetailsLoadError => 'تعذّر تحميل هذا العميل.';
+
+  @override
+  String get customerNotFound => 'هذا العميل لم يعد موجوداً.';
+
+  @override
+  String get noCustomersYet =>
+      'لا يوجد عملاء مسجلون بعد. سيظهر العملاء هنا بعد إنشاء حساباتهم في التطبيق.';
+
+  @override
+  String get noCustomersMatch => 'لا يوجد عملاء مطابقون لهذا البحث.';
+
+  @override
+  String get unnamedCustomer => 'عميل من دون اسم';
+
+  @override
+  String get phoneNotAdded => 'لم يُضف رقم هاتف';
+
+  @override
+  String get registeredAt => 'تاريخ التسجيل';
+
+  @override
+  String get totalSpend => 'إجمالي المشتريات';
+
+  @override
+  String get totalSpendHint => 'لا يشمل الطلبات الملغاة.';
+
+  @override
+  String get customerOrders => 'طلبات العميل';
+
+  @override
+  String get customerAddresses => 'عناوين العميل';
+
+  @override
+  String get backToCustomers => 'العودة إلى العملاء';
+
+  @override
+  String get defaultAddress => 'الافتراضي';
+
+  @override
+  String get noCustomerAddresses => 'لا توجد عناوين محفوظة لهذا العميل بعد.';
+
+  @override
+  String get noCustomerOrders => 'لا توجد طلبات لهذا العميل بعد.';
+
+  @override
+  String get lastOrder => 'آخر طلب';
+
+  @override
+  String get totalCustomers => 'إجمالي العملاء';
+
+  @override
+  String get allOrders => 'كل الطلبات';
 }

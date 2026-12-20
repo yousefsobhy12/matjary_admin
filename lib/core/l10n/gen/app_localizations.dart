@@ -266,18 +266,6 @@ abstract class AppLocalizations {
   /// **'City'**
   String get city;
 
-  /// No description provided for @comingSoonBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This section is under construction and will light up in a later session.'**
-  String get comingSoonBody;
-
-  /// No description provided for @comingSoonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoonTitle;
-
   /// No description provided for @compareAtPrice.
   ///
   /// In en, this message translates to:
@@ -719,7 +707,7 @@ abstract class AppLocalizations {
   /// No description provided for @notAdminError.
   ///
   /// In en, this message translates to:
-  /// **'This account is not an admin, so the order was not changed.'**
+  /// **'This account is not an admin, so the action was not performed.'**
   String get notAdminError;
 
   /// No description provided for @notAuthorizedBody.
@@ -1897,6 +1885,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days} days'**
   String deliveryWindowSameDay(int days);
+
+  /// No description provided for @customersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered store customers, newest first. Open one to see their addresses and orders. This section is read-only.'**
+  String get customersSubtitle;
+
+  /// No description provided for @searchCustomersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or phone number'**
+  String get searchCustomersHint;
+
+  /// No description provided for @customersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the customers.'**
+  String get customersLoadError;
+
+  /// No description provided for @customerDetailsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this customer.'**
+  String get customerDetailsLoadError;
+
+  /// No description provided for @customerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer no longer exists.'**
+  String get customerNotFound;
+
+  /// No description provided for @noCustomersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No registered customers yet. Customers appear here after they create an account in the app.'**
+  String get noCustomersYet;
+
+  /// No description provided for @noCustomersMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match this search.'**
+  String get noCustomersMatch;
+
+  /// No description provided for @unnamedCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed customer'**
+  String get unnamedCustomer;
+
+  /// No description provided for @phoneNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number added'**
+  String get phoneNotAdded;
+
+  /// No description provided for @registeredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get registeredAt;
+
+  /// No description provided for @totalSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spend'**
+  String get totalSpend;
+
+  /// No description provided for @totalSpendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled orders are excluded.'**
+  String get totalSpendHint;
+
+  /// No description provided for @customerOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer orders'**
+  String get customerOrders;
+
+  /// No description provided for @customerAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer addresses'**
+  String get customerAddresses;
+
+  /// No description provided for @backToCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to customers'**
+  String get backToCustomers;
+
+  /// No description provided for @defaultAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultAddress;
+
+  /// No description provided for @noCustomerAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no saved addresses yet.'**
+  String get noCustomerAddresses;
+
+  /// No description provided for @noCustomerOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no orders yet.'**
+  String get noCustomerOrders;
+
+  /// No description provided for @lastOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Last order'**
+  String get lastOrder;
+
+  /// No description provided for @totalCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total customers'**
+  String get totalCustomers;
+
+  /// No description provided for @allOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'All orders'**
+  String get allOrders;
 }
 
 class _AppLocalizationsDelegate

@@ -96,13 +96,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get city => 'City';
 
   @override
-  String get comingSoonBody =>
-      'This section is under construction and will light up in a later session.';
-
-  @override
-  String get comingSoonTitle => 'Coming soon';
-
-  @override
   String get compareAtPrice => 'Price before discount (EGP, optional)';
 
   @override
@@ -339,7 +332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notAdminError =>
-      'This account is not an admin, so the order was not changed.';
+      'This account is not an admin, so the action was not performed.';
 
   @override
   String get notAuthorizedBody =>
@@ -994,4 +987,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String deliveryWindowSameDay(int days) {
     return '$days days';
   }
+
+  @override
+  String get customersSubtitle =>
+      'Registered store customers, newest first. Open one to see their addresses and orders. This section is read-only.';
+
+  @override
+  String get searchCustomersHint => 'Search by name or phone number';
+
+  @override
+  String get customersLoadError => 'Could not load the customers.';
+
+  @override
+  String get customerDetailsLoadError => 'Could not load this customer.';
+
+  @override
+  String get customerNotFound => 'This customer no longer exists.';
+
+  @override
+  String get noCustomersYet =>
+      'No registered customers yet. Customers appear here after they create an account in the app.';
+
+  @override
+  String get noCustomersMatch => 'No customers match this search.';
+
+  @override
+  String get unnamedCustomer => 'Unnamed customer';
+
+  @override
+  String get phoneNotAdded => 'No phone number added';
+
+  @override
+  String get registeredAt => 'Registered';
+
+  @override
+  String get totalSpend => 'Total spend';
+
+  @override
+  String get totalSpendHint => 'Cancelled orders are excluded.';
+
+  @override
+  String get customerOrders => 'Customer orders';
+
+  @override
+  String get customerAddresses => 'Customer addresses';
+
+  @override
+  String get backToCustomers => 'Back to customers';
+
+  @override
+  String get defaultAddress => 'Default';
+
+  @override
+  String get noCustomerAddresses => 'This customer has no saved addresses yet.';
+
+  @override
+  String get noCustomerOrders => 'This customer has no orders yet.';
+
+  @override
+  String get lastOrder => 'Last order';
+
+  @override
+  String get totalCustomers => 'Total customers';
+
+  @override
+  String get allOrders => 'All orders';
 }

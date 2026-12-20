@@ -4,13 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/config/supabase_config.dart';
-import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/di/injection.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/login_page.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/not_authorized_page.dart';
 import 'package:matjary_admin/features/auth/presentation/pages/setup_required_page.dart';
+import 'package:matjary_admin/features/customers/presentation/cubit/customer_details_cubit.dart';
+import 'package:matjary_admin/features/customers/presentation/cubit/customers_cubit.dart';
+import 'package:matjary_admin/features/customers/presentation/pages/customer_details_page.dart';
+import 'package:matjary_admin/features/customers/presentation/pages/customers_page.dart';
 import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubit.dart';
 import 'package:matjary_admin/features/orders/presentation/cubit/order_details_cubit.dart';
 import 'package:matjary_admin/features/orders/presentation/cubit/orders_cubit.dart';
@@ -26,7 +29,6 @@ import 'package:matjary_admin/features/products/presentation/pages/products_page
 import 'package:matjary_admin/features/shell/presentation/pages/admin_shell_page.dart';
 import 'package:matjary_admin/features/shipping/presentation/cubit/shipping_cubit.dart';
 import 'package:matjary_admin/features/shipping/presentation/pages/shipping_page.dart';
-import 'package:matjary_admin/features/shell/presentation/pages/placeholder_page.dart';
 
 /// Bridges the auth cubit's stream to go_router's refresh listenable,
 /// so every auth change re-runs the guard.
@@ -141,10 +143,21 @@ GoRouter createAppRouter(AuthCubit authCubit) {
           ),
           GoRoute(
             path: AppRoutes.customers,
-            builder: (context, state) => PlaceholderPage(
-              title: AppLocalizations.of(context).customers,
-              icon: Icons.people_outline,
+            builder: (context, state) => BlocProvider<CustomersCubit>(
+              create: (_) => getIt<CustomersCubit>()..load(),
+              child: const CustomersPage(),
             ),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => BlocProvider<CustomerDetailsCubit>(
+                  create: (_) => getIt<CustomerDetailsCubit>(
+                    param1: state.pathParameters['id']!,
+                  )..load(),
+                  child: const CustomerDetailsPage(),
+                ),
+              ),
+            ],
           ),
         ],
       ),
