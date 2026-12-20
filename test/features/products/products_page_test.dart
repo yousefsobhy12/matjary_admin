@@ -151,15 +151,15 @@ void main() {
     expect(find.text('منتج جديد'), findsOneWidget);
     // Images can be picked right on the add page, before saving.
     expect(find.text('إضافة صور'), findsOneWidget);
-    expect(find.textContaining('هتترفع لما تحفظ المنتج'), findsOneWidget);
+    expect(find.textContaining('ستُرفع هذه الصور عند حفظ المنتج'), findsOneWidget);
     // Variants still unlock only after the first save.
-    expect(find.textContaining('احفظ المنتج الأول'), findsOneWidget);
+    expect(find.textContaining('احفظ المنتج أولاً'), findsOneWidget);
 
     await tester.ensureVisible(find.text('حفظ المنتج'));
     await tester.tap(find.text('حفظ المنتج'));
     await tester.pumpAndSettle();
 
-    expect(find.text('الحقل ده مطلوب.'), findsWidgets);
+    expect(find.text('هذا الحقل مطلوب.'), findsWidgets);
     verifyNever(() => repository.createProduct(any()));
   });
 

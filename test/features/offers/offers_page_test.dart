@@ -123,13 +123,13 @@ void main() {
         .thenAnswer((_) async => Right([_code()]));
 
     await pumpPage(tester);
-    await tester.tap(find.text('إضافة كود خصم'));
+    await tester.tap(find.text('إضافة رمز خصم'));
     await tester.pumpAndSettle();
 
     // Empty code + empty discount: both errors show, nothing saves.
-    await tester.tap(find.text('حفظ الكود'));
+    await tester.tap(find.text('حفظ الرمز'));
     await tester.pumpAndSettle();
-    expect(find.text('اكتب الكود.'), findsOneWidget);
+    expect(find.text('أدخل الرمز.'), findsOneWidget);
     verifyNever(() => repository.createPromoCode(any()));
 
     // Same code in lowercase is a duplicate before any round trip.
@@ -139,9 +139,9 @@ void main() {
     );
     await tester.enterText(dialogFields.first, 'welcome10');
     await tester.enterText(dialogFields.at(1), '15');
-    await tester.tap(find.text('حفظ الكود'));
+    await tester.tap(find.text('حفظ الرمز'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('في كود بنفس النص'), findsOneWidget);
+    expect(find.textContaining('يوجد رمز بالنص نفسه'), findsOneWidget);
     verifyNever(() => repository.createPromoCode(any()));
   });
 
@@ -155,7 +155,7 @@ void main() {
 
     expect(find.textContaining('WELCOME10'), findsWidgets);
     final button = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'أيوه، احذفه'),
+      find.widgetWithText(OutlinedButton, 'نعم، احذفه'),
     );
     final side = button.style?.side?.resolve(<WidgetState>{});
     expect(side?.color, AppColors.light.error);

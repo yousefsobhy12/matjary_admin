@@ -98,7 +98,7 @@ void main() {
     expect(selectedChip.checkmarkColor, AppColors.light.onPrimary);
 
     // Filtering to delivered hides the pending order.
-    await tester.tap(find.textContaining('اتسلّم (1)'));
+    await tester.tap(find.textContaining('تم التوصيل (1)'));
     await tester.pumpAndSettle();
     expect(find.text('سارة'), findsOneWidget);
     expect(find.text('أحمد'), findsNothing);
@@ -171,7 +171,7 @@ void main() {
     expect(find.text('الدفع والإجماليات'), findsOneWidget);
     expect(find.text('الدفع عند الاستلام'), findsWidgets);
     expect(find.text('القاهرة'), findsOneWidget);
-    expect(find.text('لسه مفيش تتبع. بيبدأ لما الطلب يتأكد.'), findsOneWidget);
+    expect(find.text('لا يوجد تتبع بعد. يبدأ عند تأكيد الطلب.'), findsOneWidget);
 
     // Cancel stays outlined, with the confirm button's radius and
     // a red (error) border matching its label.
@@ -238,6 +238,6 @@ void main() {
       find.widgetWithText(FilledButton, 'تأكيد الطلب'),
     );
     expect(confirmButton.onPressed, isNull);
-    expect(find.textContaining('لسه ما اتدفعش'), findsOneWidget);
+    expect(find.textContaining('لم يُدفع بعد'), findsOneWidget);
   });
 }

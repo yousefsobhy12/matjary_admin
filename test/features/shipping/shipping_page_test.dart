@@ -126,7 +126,7 @@ void main() {
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('مش هيقدروا يعملوا طلبات على المحافظة دي'),
+      find.textContaining('لن يتمكن العملاء من إنشاء طلبات إلى هذه المحافظة'),
       findsOneWidget,
     );
 
@@ -136,6 +136,6 @@ void main() {
 
     verify(() => repository.updateShippingRate('cairo', any())).called(1);
     expect(find.textContaining('75'), findsWidgets);
-    expect(find.textContaining('شحن القاهرة اتحفظ'), findsOneWidget);
+    expect(find.textContaining('تم حفظ شحن القاهرة'), findsOneWidget);
   });
 }

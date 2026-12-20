@@ -81,12 +81,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('نظرة عامة'), findsOneWidget);
-    expect(find.text('مبيعات النهارده'), findsOneWidget);
+    expect(find.text('مبيعات اليوم'), findsOneWidget);
     expect(find.textContaining('1,500'), findsWidgets);
-    expect(find.text('مبيعات آخر 14 يوم'), findsOneWidget);
+    expect(find.text('مبيعات آخر 14 يوماً'), findsOneWidget);
     expect(find.text('أحدث الطلبات'), findsOneWidget);
     expect(find.text('أحمد'), findsOneWidget);
-    expect(find.text('مخزون قرب يخلص'), findsOneWidget);
+    expect(find.text('مخزون منخفض'), findsOneWidget);
     expect(find.text('سماعات'), findsOneWidget);
     expect(find.text('المتبقي 2'), findsOneWidget);
   });
