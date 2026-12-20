@@ -111,6 +111,13 @@ class _OverviewError extends StatelessWidget {
     final message = switch (failure) {
       NetworkFailure() => l10n.networkError,
       NotConfiguredFailure() => l10n.notConfiguredError,
+      // Keep the detail (truncated), like every other section:
+      // hiding it cost two diagnosis rounds in S4.
+      UnexpectedFailure(:final message)
+          when message != null && message.isNotEmpty =>
+        l10n.unexpectedErrorDetail(
+          message.length > 220 ? '${message.substring(0, 220)}…' : message,
+        ),
       _ => l10n.overviewLoadError,
     };
 

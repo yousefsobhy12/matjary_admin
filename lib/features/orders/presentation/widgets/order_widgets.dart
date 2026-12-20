@@ -34,8 +34,9 @@ String deliveryStatusLabel(AppLocalizations l10n, DeliveryStatus status) {
   };
 }
 
-/// Localized message for an orders failure; raw server text is
-/// never shown.
+/// Localized message for an orders failure; unexpected failures
+/// keep their detail (truncated) so a screenshot is diagnosable
+/// as-is, like every other section.
 String ordersFailureMessage(AppLocalizations l10n, Failure? failure) {
   return switch (failure) {
     NetworkFailure() => l10n.networkError,
@@ -44,6 +45,12 @@ String ordersFailureMessage(AppLocalizations l10n, Failure? failure) {
     InvalidOrderTransitionFailure() => l10n.invalidTransitionError,
     OrderNotPaidFailure() => l10n.orderNotPaidError,
     OrderNotFoundFailure() => l10n.orderNotFound,
+    UnexpectedFailure(:final message) =>
+      message == null || message.isEmpty
+          ? l10n.genericError
+          : l10n.unexpectedErrorDetail(
+              message.length > 220 ? '${message.substring(0, 220)}…' : message,
+            ),
     _ => l10n.genericError,
   };
 }
