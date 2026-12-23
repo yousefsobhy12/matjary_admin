@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary_admin/features/overview/presentation/widgets/overview_widgets.dart';
@@ -278,7 +279,9 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
             _initializeFrom(state.details?.product);
           }
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 900),
@@ -302,10 +305,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
                     ),
                     const SizedBox(height: 24),
                     switch (state.status) {
-                      ProductEditorStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      ProductEditorStatus.loading => const LoadingState(),
                       ProductEditorStatus.failure => _EditorError(state: state),
                       ProductEditorStatus.loaded => _editorContent(
                         context,
@@ -619,29 +619,12 @@ class _EditorError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              state.failure == null
-                  ? l10n.productDetailsLoadError
-                  : productsFailureMessage(l10n, state.failure),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<ProductEditorCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: state.failure == null
+          ? l10n.productDetailsLoadError
+          : productsFailureMessage(l10n, state.failure),
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<ProductEditorCubit>().load(),
     );
   }
 }
@@ -653,15 +636,10 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.surfaceMuted),
-      ),
+      decoration: panelDecoration(context),
       // Transparent Material so ListTiles inside paint correctly.
       child: Material(
         type: MaterialType.transparency,

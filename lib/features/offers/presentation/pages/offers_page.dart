@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/offers/domain/entities/admin_promo_code.dart';
 import 'package:matjary_admin/features/offers/domain/promo_form_validation.dart';
 import 'package:matjary_admin/features/offers/presentation/cubit/offers_cubit.dart';
@@ -64,7 +65,9 @@ class _OffersPageState extends State<OffersPage> {
         },
         builder: (context, state) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -122,10 +125,7 @@ class _OffersPageState extends State<OffersPage> {
                     ),
                     const SizedBox(height: 24),
                     switch (state.status) {
-                      OffersStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      OffersStatus.loading => const LoadingState(),
                       OffersStatus.failure => _OffersError(state: state),
                       OffersStatus.loaded => _OffersContent(
                         state: state,
@@ -167,31 +167,12 @@ class _OffersError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              state.failure == null
-                  ? l10n.offersLoadError
-                  : offersFailureMessage(l10n, state.failure),
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<OffersCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: state.failure == null
+          ? l10n.offersLoadError
+          : offersFailureMessage(l10n, state.failure),
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<OffersCubit>().load(),
     );
   }
 }
@@ -206,7 +187,6 @@ class _OffersContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
     final visible = state.visibleCodes;
 
     return Column(
@@ -265,17 +245,15 @@ class _OffersContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (visible.isEmpty)
-          Text(
-            state.codes.isEmpty ? l10n.noPromoCodesYet : l10n.noPromoCodesMatch,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          EmptyState(
+            icon: Icons.local_offer_outlined,
+            message: state.codes.isEmpty
+                ? l10n.noPromoCodesYet
+                : l10n.noPromoCodesMatch,
           )
         else
           Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colors.surfaceMuted),
-            ),
+            decoration: panelDecoration(context),
             child: Column(
               children: [
                 for (var i = 0; i < visible.length; i++) ...[

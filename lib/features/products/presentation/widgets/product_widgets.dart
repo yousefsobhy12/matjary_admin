@@ -95,6 +95,16 @@ class ProductBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: foreground.withValues(alpha: 0.40)),
+        boxShadow: Theme.of(context).brightness == Brightness.dark
+            ? [
+                BoxShadow(
+                  color: foreground.withValues(alpha: 0.30),
+                  blurRadius: 10,
+                  spreadRadius: -2,
+                ),
+              ]
+            : null,
       ),
       child: Text(
         label,

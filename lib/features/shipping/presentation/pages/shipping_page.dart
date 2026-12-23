@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/overview/presentation/widgets/overview_widgets.dart';
 import 'package:matjary_admin/features/products/presentation/widgets/product_widgets.dart';
 import 'package:matjary_admin/features/shipping/domain/entities/admin_shipping_rate.dart';
@@ -55,7 +56,9 @@ class _ShippingPageState extends State<ShippingPage> {
         },
         builder: (context, state) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -105,10 +108,7 @@ class _ShippingPageState extends State<ShippingPage> {
                     ),
                     const SizedBox(height: 24),
                     switch (state.status) {
-                      ShippingStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      ShippingStatus.loading => const LoadingState(),
                       ShippingStatus.failure => _ShippingError(state: state),
                       ShippingStatus.loaded => _ShippingContent(state: state),
                     },
@@ -131,31 +131,12 @@ class _ShippingError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              state.failure == null
-                  ? l10n.shippingLoadError
-                  : shippingFailureMessage(l10n, state.failure),
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<ShippingCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: state.failure == null
+          ? l10n.shippingLoadError
+          : shippingFailureMessage(l10n, state.failure),
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<ShippingCubit>().load(),
     );
   }
 }
@@ -169,7 +150,6 @@ class _ShippingContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
     final visible = state.visibleRates;
 
     return Column(
@@ -194,17 +174,13 @@ class _ShippingContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (visible.isEmpty)
-          Text(
-            l10n.noShippingMatch,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          EmptyState(
+            icon: Icons.local_shipping_outlined,
+            message: l10n.noShippingMatch,
           )
         else
           Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colors.surfaceMuted),
-            ),
+            decoration: panelDecoration(context),
             child: Column(
               children: [
                 for (var i = 0; i < visible.length; i++) ...[

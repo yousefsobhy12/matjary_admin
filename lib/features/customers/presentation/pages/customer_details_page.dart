@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/customers/domain/entities/admin_customer.dart';
 import 'package:matjary_admin/features/customers/presentation/cubit/customer_details_cubit.dart';
 import 'package:matjary_admin/features/customers/presentation/cubit/customer_details_state.dart';
@@ -27,7 +28,9 @@ class CustomerDetailsPage extends StatelessWidget {
       body: BlocBuilder<CustomerDetailsCubit, CustomerDetailsState>(
         builder: (context, state) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -68,10 +71,7 @@ class CustomerDetailsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     switch (state.status) {
-                      CustomerDetailsStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      CustomerDetailsStatus.loading => const LoadingState(),
                       CustomerDetailsStatus.failure => _DetailsError(
                         state: state,
                       ),
@@ -99,31 +99,12 @@ class _DetailsError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              state.failure == null
-                  ? l10n.customerDetailsLoadError
-                  : customersFailureMessage(l10n, state.failure),
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<CustomerDetailsCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: state.failure == null
+          ? l10n.customerDetailsLoadError
+          : customersFailureMessage(l10n, state.failure),
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<CustomerDetailsCubit>().load(),
     );
   }
 }

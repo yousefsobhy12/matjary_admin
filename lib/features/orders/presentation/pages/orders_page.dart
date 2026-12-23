@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/orders/domain/entities/admin_order.dart';
 import 'package:matjary_admin/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:matjary_admin/features/orders/presentation/cubit/orders_state.dart';
@@ -28,7 +29,9 @@ class OrdersPage extends StatelessWidget {
       body: BlocBuilder<OrdersCubit, OrdersState>(
         builder: (context, state) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -78,10 +81,7 @@ class OrdersPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     switch (state.status) {
-                      OrdersStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      OrdersStatus.loading => const LoadingState(),
                       OrdersStatus.failure => _OrdersError(state: state),
                       OrdersStatus.loaded => _OrdersContent(state: state),
                     },
@@ -104,31 +104,12 @@ class _OrdersError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              state.failure == null
-                  ? l10n.ordersLoadError
-                  : ordersFailureMessage(l10n, state.failure),
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<OrdersCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: state.failure == null
+          ? l10n.ordersLoadError
+          : ordersFailureMessage(l10n, state.failure),
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<OrdersCubit>().load(),
     );
   }
 }
@@ -142,7 +123,6 @@ class _OrdersContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
     final visible = state.visibleOrders;
 
     return Column(
@@ -189,22 +169,18 @@ class _OrdersContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (state.orders.isEmpty)
-          Text(
-            l10n.noOrdersYet,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          EmptyState(
+            icon: Icons.receipt_long_outlined,
+            message: l10n.noOrdersYet,
           )
         else if (visible.isEmpty)
-          Text(
-            l10n.noOrdersMatch,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          EmptyState(
+            icon: Icons.receipt_long_outlined,
+            message: l10n.noOrdersMatch,
           )
         else
           Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colors.surfaceMuted),
-            ),
+            decoration: panelDecoration(context),
             child: Column(
               children: [
                 for (var i = 0; i < visible.length; i++) ...[

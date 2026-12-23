@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/overview/presentation/widgets/overview_widgets.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 import 'package:matjary_admin/features/products/presentation/cubit/products_cubit.dart';
@@ -122,7 +123,9 @@ class _ProductsPageState extends State<ProductsPage> {
         builder: (context, state) {
           return SingleChildScrollView(
             controller: _scrollController,
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -179,10 +182,7 @@ class _ProductsPageState extends State<ProductsPage> {
                     ),
                     const SizedBox(height: 24),
                     switch (state.status) {
-                      ProductsStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      ProductsStatus.loading => const LoadingState(),
                       ProductsStatus.failure => _ProductsError(state: state),
                       ProductsStatus.loaded => _ProductsContent(state: state),
                     },
@@ -205,31 +205,12 @@ class _ProductsError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              state.failure == null
-                  ? l10n.productsLoadError
-                  : productsFailureMessage(l10n, state.failure),
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<ProductsCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: state.failure == null
+          ? l10n.productsLoadError
+          : productsFailureMessage(l10n, state.failure),
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<ProductsCubit>().load(),
     );
   }
 }
@@ -335,22 +316,18 @@ class _ProductsContent extends StatelessWidget {
             state.categoryFilter == null &&
             !state.searchTooShort &&
             state.query.trim().isEmpty)
-          Text(
-            l10n.noProductsYet,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          EmptyState(
+            icon: Icons.inventory_2_outlined,
+            message: l10n.noProductsYet,
           )
         else if (visible.isEmpty)
-          Text(
-            l10n.noProductsMatch,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          EmptyState(
+            icon: Icons.inventory_2_outlined,
+            message: l10n.noProductsMatch,
           )
         else
           Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colors.surfaceMuted),
-            ),
+            decoration: panelDecoration(context),
             child: Column(
               children: [
                 for (var i = 0; i < visible.length; i++) ...[

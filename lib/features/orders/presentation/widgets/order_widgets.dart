@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/orders/domain/entities/admin_order.dart';
 import 'package:matjary_admin/features/overview/presentation/widgets/overview_widgets.dart';
 
@@ -69,18 +70,9 @@ class OrderStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = orderStatusColor(context, status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        orderStatusLabel(l10n, status),
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: color, fontWeight: FontWeight.w700),
-      ),
+    return StatusPill(
+      label: orderStatusLabel(l10n, status),
+      color: orderStatusColor(context, status),
     );
   }
 }
