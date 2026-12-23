@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:matjary_admin/features/auth/presentation/cubit/auth_state.dart';
 import 'package:matjary_admin/features/overview/presentation/widgets/overview_widgets.dart';
 import 'package:matjary_admin/features/products/domain/entities/admin_product.dart';
 import 'package:matjary_admin/features/products/domain/product_form_validation.dart';
@@ -145,6 +147,10 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
   }
 
   Future<void> _pickPendingImages() async {
+    if (_isDemo(context)) {
+      _showDemoImageMessage(context);
+      return;
+    }
     final images = await _pickProductImages(context);
     if (images.isNotEmpty && mounted) {
       setState(() => _pickedImages.addAll(images));
@@ -1050,6 +1056,10 @@ class _ImagesSection extends StatelessWidget {
   }
 
   Future<void> _pickImages(BuildContext context) async {
+    if (_isDemo(context)) {
+      _showDemoImageMessage(context);
+      return;
+    }
     final cubit = context.read<ProductEditorCubit>();
     final images = await _pickProductImages(context);
     if (images.isNotEmpty) {
@@ -1345,4 +1355,16 @@ class _PendingImagesSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Guest demo: image picking/upload is disabled with an explanation
+/// instead of opening the picker -- storage is never called.
+bool _isDemo(BuildContext context) =>
+    context.read<AuthCubit>().state.status == AuthStatus.demo;
+
+void _showDemoImageMessage(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(l10n.demoImageUploadUnavailable)));
 }

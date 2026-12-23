@@ -10,6 +10,8 @@ import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary_admin/features/customers/data/datasources/supabase_customers_data_source.dart';
+import 'package:matjary_admin/features/demo/data/demo_repositories.dart';
+import 'package:matjary_admin/features/demo/data/demo_store.dart';
 import 'package:matjary_admin/features/customers/data/repositories/customers_repository_impl.dart';
 import 'package:matjary_admin/features/customers/domain/repositories/customers_repository.dart';
 import 'package:matjary_admin/features/customers/domain/usecases/get_customer_details.dart';
@@ -66,16 +68,25 @@ Future<void> configureDependencies({
     SettingsCubit(getIt<SettingsRepository>()),
   );
 
+  // Guest demo: one in-memory session shared by the auth cubit and
+  // every repository wrapper below. While it is active the wrappers
+  // answer from sample data and never call Supabase.
+  final demoSession = DemoSession();
+  getIt.registerSingleton<DemoSession>(demoSession);
+
   getIt.registerSingleton<AuthRepository>(
     AuthRepositoryImpl(
       supabaseClient == null ? null : SupabaseAuthDataSource(supabaseClient),
     ),
   );
   getIt.registerSingleton<OverviewRepository>(
-    OverviewRepositoryImpl(
-      supabaseClient == null
-          ? null
-          : SupabaseOverviewDataSource(supabaseClient),
+    DemoAwareOverviewRepository(
+      OverviewRepositoryImpl(
+        supabaseClient == null
+            ? null
+            : SupabaseOverviewDataSource(supabaseClient),
+      ),
+      demoSession,
     ),
   );
   // Factory: a fresh cubit (and fresh numbers) on every visit.
@@ -84,8 +95,13 @@ Future<void> configureDependencies({
   );
 
   getIt.registerSingleton<OrdersRepository>(
-    OrdersRepositoryImpl(
-      supabaseClient == null ? null : SupabaseOrdersDataSource(supabaseClient),
+    DemoAwareOrdersRepository(
+      OrdersRepositoryImpl(
+        supabaseClient == null
+            ? null
+            : SupabaseOrdersDataSource(supabaseClient),
+      ),
+      demoSession,
     ),
   );
   getIt.registerFactory<OrdersCubit>(
@@ -100,10 +116,13 @@ Future<void> configureDependencies({
   );
 
   getIt.registerSingleton<ProductsRepository>(
-    ProductsRepositoryImpl(
-      supabaseClient == null
-          ? null
-          : SupabaseProductsDataSource(supabaseClient),
+    DemoAwareProductsRepository(
+      ProductsRepositoryImpl(
+        supabaseClient == null
+            ? null
+            : SupabaseProductsDataSource(supabaseClient),
+      ),
+      demoSession,
     ),
   );
   getIt.registerFactory<ProductsCubit>(
@@ -121,8 +140,13 @@ Future<void> configureDependencies({
   );
 
   getIt.registerSingleton<OffersRepository>(
-    OffersRepositoryImpl(
-      supabaseClient == null ? null : SupabaseOffersDataSource(supabaseClient),
+    DemoAwareOffersRepository(
+      OffersRepositoryImpl(
+        supabaseClient == null
+            ? null
+            : SupabaseOffersDataSource(supabaseClient),
+      ),
+      demoSession,
     ),
   );
   getIt.registerFactory<OffersCubit>(
@@ -133,10 +157,13 @@ Future<void> configureDependencies({
   );
 
   getIt.registerSingleton<ShippingRepository>(
-    ShippingRepositoryImpl(
-      supabaseClient == null
-          ? null
-          : SupabaseShippingDataSource(supabaseClient),
+    DemoAwareShippingRepository(
+      ShippingRepositoryImpl(
+        supabaseClient == null
+            ? null
+            : SupabaseShippingDataSource(supabaseClient),
+      ),
+      demoSession,
     ),
   );
   getIt.registerFactory<ShippingCubit>(
@@ -147,10 +174,13 @@ Future<void> configureDependencies({
   );
 
   getIt.registerSingleton<CustomersRepository>(
-    CustomersRepositoryImpl(
-      supabaseClient == null
-          ? null
-          : SupabaseCustomersDataSource(supabaseClient),
+    DemoAwareCustomersRepository(
+      CustomersRepositoryImpl(
+        supabaseClient == null
+            ? null
+            : SupabaseCustomersDataSource(supabaseClient),
+      ),
+      demoSession,
     ),
   );
   getIt.registerFactory<CustomersCubit>(
@@ -171,6 +201,7 @@ Future<void> configureDependencies({
       signIn: SignIn(getIt<AuthRepository>()),
       signOut: SignOut(getIt<AuthRepository>()),
       repository: getIt<AuthRepository>(),
+      demoSession: demoSession,
     ),
   );
 }

@@ -171,6 +171,22 @@ class _LoginPageState extends State<LoginPage> {
                                   )
                                 : Text(l10n.signIn),
                           ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: state.isSubmitting
+                                ? null
+                                : () => context.read<AuthCubit>().enterDemo(),
+                            icon: const Icon(Icons.visibility_outlined),
+                            label: Text(l10n.browseAsGuest),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.guestHint,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),

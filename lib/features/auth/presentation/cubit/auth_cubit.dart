@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:matjary_admin/features/auth/domain/entities/admin_profile.dart';
 import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
+import 'package:matjary_admin/features/demo/data/demo_store.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_out.dart';
@@ -14,13 +15,22 @@ class AuthCubit extends Cubit<AuthState> {
     required this._signIn,
     required this._signOut,
     required AuthRepository repository,
-  }) : super(const AuthState()) {
+    DemoSession? demoSession,
+  }) : _demoSession = demoSession ?? DemoSession(),
+       super(const AuthState()) {
     _sessionSubscription = repository.sessionEnded.listen((_) {
-      if (state.status != AuthStatus.unauthenticated) {
+      // A real session ending must never kick a demo visitor out:
+      // the demo holds no session to end.
+      if (state.status != AuthStatus.unauthenticated &&
+          state.status != AuthStatus.demo) {
         emit(const AuthState(status: AuthStatus.unauthenticated));
       }
     });
   }
+
+  final DemoSession _demoSession;
+
+  bool get isDemo => state.status == AuthStatus.demo;
 
   final GetCurrentProfile _getCurrentProfile;
   final SignIn _signIn;
@@ -55,7 +65,19 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
+  /// Enters the guest demo: sample data only, zero backend calls,
+  /// no credentials. Every entry reseeds the sample dataset.
+  void enterDemo() {
+    _demoSession.enter();
+    emit(const AuthState(status: AuthStatus.demo));
+  }
+
   Future<void> signOut() async {
+    if (state.status == AuthStatus.demo) {
+      _demoSession.exit();
+      emit(const AuthState(status: AuthStatus.unauthenticated));
+      return;
+    }
     await _signOut();
     emit(const AuthState(status: AuthStatus.unauthenticated));
   }

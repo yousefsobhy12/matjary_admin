@@ -23,9 +23,11 @@ class AdminShellPage extends StatelessWidget {
     final colors = context.colors;
     final location = GoRouterState.of(context).uri.path;
     final selectedIndex = shellIndexForLocation(location);
-    final profile = context
-        .select<AuthCubit, AuthState>((cubit) => cubit.state)
-        .profile;
+    final authState = context.select<AuthCubit, AuthState>(
+      (cubit) => cubit.state,
+    );
+    final profile = authState.profile;
+    final isDemo = authState.status == AuthStatus.demo;
 
     final destinations = <(IconData, String)>[
       (Icons.dashboard_outlined, l10n.overview),
@@ -75,6 +77,17 @@ class AdminShellPage extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          if (extended && isDemo) ...[
+                            Text(
+                              l10n.browseAsGuest,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textPrimary,
+                                  ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
                           if (extended && profile != null) ...[
                             Text(
                               profile.fullName ?? l10n.adminAccount,
@@ -94,7 +107,7 @@ class AdminShellPage extends StatelessWidget {
                           ],
                           const SettingsControls(compact: true),
                           IconButton(
-                            tooltip: l10n.signOut,
+                            tooltip: isDemo ? l10n.exitDemo : l10n.signOut,
                             onPressed: () =>
                                 context.read<AuthCubit>().signOut(),
                             icon: const Icon(Icons.logout),
@@ -113,11 +126,68 @@ class AdminShellPage extends StatelessWidget {
                 ],
               ),
               VerticalDivider(width: 1, color: colors.surfaceMuted),
-              Expanded(child: child),
+              Expanded(
+                child: Column(
+                  children: [
+                    if (isDemo) const _DemoBanner(),
+                    Expanded(child: child),
+                  ],
+                ),
+              ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Slim demo strip above every section: sample-data warning plus
+/// the exit action, narrow-safe (text ellipsizes, exit stays).
+class _DemoBanner extends StatelessWidget {
+  const _DemoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    return Material(
+      color: colors.accent,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+        child: Row(
+          children: [
+            Icon(Icons.visibility_outlined, size: 18, color: colors.onAccent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.demoBanner,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.onAccent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (MediaQuery.sizeOf(context).width < 640)
+              IconButton(
+                tooltip: l10n.exitDemo,
+                onPressed: () => context.read<AuthCubit>().signOut(),
+                icon: Icon(Icons.logout, size: 20, color: colors.onAccent),
+              )
+            else
+              TextButton.icon(
+                onPressed: () => context.read<AuthCubit>().signOut(),
+                icon: Icon(Icons.logout, size: 18, color: colors.onAccent),
+                label: Text(
+                  l10n.exitDemo,
+                  style: TextStyle(color: colors.onAccent),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

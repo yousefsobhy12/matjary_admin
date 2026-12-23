@@ -1055,4 +1055,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allOrders => 'All orders';
+
+  @override
+  String get browseAsGuest => 'Browse as guest';
+
+  @override
+  String get guestHint =>
+      'Try the dashboard with sample data, no sign-in needed.';
+
+  @override
+  String get demoBanner => 'Demo mode — sample data, changes are not saved';
+
+  @override
+  String get exitDemo => 'Exit demo mode';
+
+  @override
+  String get demoImageUploadUnavailable =>
+      'Image upload is not available in demo mode.';
 }

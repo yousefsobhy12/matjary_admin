@@ -34,6 +34,7 @@ abstract final class AppRoutes {
 /// - Signed-in non-admin: not-authorized only; the shell routes are
 ///   unreachable, not just hidden.
 /// - Admin: shell routes; auth screens bounce to the overview.
+/// - Guest demo: shell routes on sample data, like an admin.
 String? resolveRedirect({
   required AuthStatus status,
   required bool isConfigured,
@@ -52,6 +53,8 @@ String? resolveRedirect({
           ? null
           : AppRoutes.notAuthorized;
     case AuthStatus.admin:
+      return isShellLocation(location) ? null : AppRoutes.overview;
+    case AuthStatus.demo:
       return isShellLocation(location) ? null : AppRoutes.overview;
   }
 }

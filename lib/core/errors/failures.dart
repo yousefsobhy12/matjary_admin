@@ -123,3 +123,9 @@ final class ImageStorageFailure extends Failure {
   @override
   List<Object?> get props => [detail];
 }
+
+/// Image upload/delete attempted in the guest demo, where storage
+/// must never be called; the UI explains instead of failing raw.
+final class DemoImageUploadFailure extends Failure {
+  const DemoImageUploadFailure();
+}

@@ -1054,4 +1054,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allOrders => 'كل الطلبات';
+
+  @override
+  String get browseAsGuest => 'تصفح كزائر';
+
+  @override
+  String get guestHint => 'جرّب لوحة التحكم ببيانات وهمية من دون تسجيل الدخول.';
+
+  @override
+  String get demoBanner => 'وضع تجريبي — البيانات وهمية ولا تُحفظ';
+
+  @override
+  String get exitDemo => 'الخروج من الوضع التجريبي';
+
+  @override
+  String get demoImageUploadUnavailable =>
+      'رفع الصور غير متاح في الوضع التجريبي.';
 }

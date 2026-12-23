@@ -15,6 +15,10 @@ enum AuthStatus {
   /// Signed in as a regular customer; the guard shows the
   /// not-authorized screen and the shell is never built.
   nonAdmin,
+
+  /// Guest demo: no account at all, the shell runs on in-memory
+  /// sample data only (see DemoSession). Never persisted.
+  demo,
 }
 
 class AuthState extends Equatable {

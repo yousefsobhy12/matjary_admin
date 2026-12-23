@@ -2017,6 +2017,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All orders'**
   String get allOrders;
+
+  /// No description provided for @browseAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse as guest'**
+  String get browseAsGuest;
+
+  /// No description provided for @guestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the dashboard with sample data, no sign-in needed.'**
+  String get guestHint;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode — sample data, changes are not saved'**
+  String get demoBanner;
+
+  /// No description provided for @exitDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit demo mode'**
+  String get exitDemo;
+
+  /// No description provided for @demoImageUploadUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image upload is not available in demo mode.'**
+  String get demoImageUploadUnavailable;
 }
 
 class _AppLocalizationsDelegate

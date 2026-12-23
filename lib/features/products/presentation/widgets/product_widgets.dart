@@ -16,6 +16,7 @@ String productsFailureMessage(AppLocalizations l10n, Failure? failure) {
     ProductNotFoundFailure() => l10n.productNotFound,
     DuplicateValueFailure() => l10n.duplicateValueError,
     InvalidProductDataFailure() => l10n.invalidProductDataError,
+    DemoImageUploadFailure() => l10n.demoImageUploadUnavailable,
     ImageStorageFailure(:final detail) =>
       detail == null || detail.isEmpty
           ? l10n.genericError
