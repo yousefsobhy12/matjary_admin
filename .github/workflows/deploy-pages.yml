@@ -1,0 +1,85 @@
+name: Deploy dashboard to GitHub Pages
+
+# Publishes the Flutter Web build to GitHub Pages on every push to
+# main (and on manual dispatch). One-time repository setup:
+#   1. Settings -> Pages -> Build and deployment -> Source:
+#      "GitHub Actions".
+#   2. Settings -> Secrets and variables -> Actions -> Variables:
+#        SUPABASE_URL              public demo project URL
+#        SUPABASE_PUBLISHABLE_KEY  publishable (anon) key
+#      Both are public client configuration protected by Row Level
+#      Security. Never add the service-role key or any Paymob
+#      secret here.
+# The site lands at https://yousefsobhy12.github.io/matjary_admin/
+# Hash-based routing means no SPA fallback rules are needed; the
+# login guard plus Postgres RLS protect the data.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Check public Supabase build variables
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as repository Actions variables before deploying."
+            exit 1
+          fi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build the web dashboard
+        run: >-
+          flutter build web --release
+          --base-href /matjary_admin/
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
