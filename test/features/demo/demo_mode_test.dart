@@ -14,6 +14,7 @@ import 'package:matjary_admin/core/preferences/presentation/settings_cubit.dart'
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_theme.dart';
 import 'package:matjary_admin/features/auth/domain/entities/admin_profile.dart';
+import 'package:matjary_admin/features/auth/domain/entities/remembered_login.dart';
 import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
@@ -88,7 +89,11 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Either<Failure, AdminProfile>> signIn({
     required String email,
     required String password,
+    bool rememberMe = true,
   }) async => left(const InvalidCredentialsFailure());
+
+  @override
+  Future<RememberedLogin> rememberedLogin() async => const RememberedLogin();
 
   @override
   Future<Either<Failure, Unit>> signOut() async {
