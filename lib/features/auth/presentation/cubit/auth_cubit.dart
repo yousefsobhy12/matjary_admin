@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:matjary_admin/features/auth/domain/entities/admin_profile.dart';
+import 'package:matjary_admin/features/auth/domain/entities/remembered_login.dart';
 import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary_admin/features/demo/data/demo_store.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
@@ -16,7 +17,8 @@ class AuthCubit extends Cubit<AuthState> {
     required this._signOut,
     required AuthRepository repository,
     DemoSession? demoSession,
-  }) : _demoSession = demoSession ?? DemoSession(),
+  }) : _repository = repository,
+       _demoSession = demoSession ?? DemoSession(),
        super(const AuthState()) {
     _sessionSubscription = repository.sessionEnded.listen((_) {
       // A real session ending must never kick a demo visitor out:
@@ -28,6 +30,7 @@ class AuthCubit extends Cubit<AuthState> {
     });
   }
 
+  final AuthRepository _repository;
   final DemoSession _demoSession;
 
   bool get isDemo => state.status == AuthStatus.demo;
@@ -48,10 +51,21 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  Future<void> signIn({required String email, required String password}) async {
+  /// Email + remember-me choice to prefill the login form with.
+  Future<RememberedLogin> rememberedLogin() => _repository.rememberedLogin();
+
+  Future<void> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) async {
     if (state.isSubmitting) return;
     emit(state.copyWith(isSubmitting: true, clearFailure: true));
-    final result = await _signIn(email: email, password: password);
+    final result = await _signIn(
+      email: email,
+      password: password,
+      rememberMe: rememberMe,
+    );
     result.fold(
       (failure) => emit(
         state.copyWith(

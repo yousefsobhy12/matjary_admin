@@ -11,7 +11,12 @@ class SignIn {
   Future<Either<Failure, AdminProfile>> call({
     required String email,
     required String password,
+    bool rememberMe = true,
   }) {
-    return _repository.signIn(email: email.trim(), password: password);
+    return _repository.signIn(
+      email: email.trim(),
+      password: password,
+      rememberMe: rememberMe,
+    );
   }
 }

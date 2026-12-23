@@ -3,6 +3,8 @@ import 'package:matjary_admin/core/preferences/data/shared_preferences_settings_
 import 'package:matjary_admin/core/preferences/domain/settings_repository.dart';
 import 'package:matjary_admin/core/preferences/presentation/settings_cubit.dart';
 import 'package:matjary_admin/features/auth/data/datasources/supabase_auth_data_source.dart';
+import 'package:matjary_admin/features/auth/data/remember_me_local_storage.dart';
+import 'package:matjary_admin/features/auth/data/remembered_login_store.dart';
 import 'package:matjary_admin/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
@@ -59,6 +61,7 @@ final GetIt getIt = GetIt.instance;
 /// the guard shows the setup screen.
 Future<void> configureDependencies({
   required SupabaseClient? supabaseClient,
+  RememberMeLocalStorage? sessionStorage,
 }) async {
   final prefs = await SharedPreferences.getInstance();
   getIt.registerSingleton<SettingsRepository>(
@@ -77,6 +80,8 @@ Future<void> configureDependencies({
   getIt.registerSingleton<AuthRepository>(
     AuthRepositoryImpl(
       supabaseClient == null ? null : SupabaseAuthDataSource(supabaseClient),
+      sessionStorage: sessionStorage,
+      rememberedLoginStore: RememberedLoginStore(prefs),
     ),
   );
   getIt.registerSingleton<OverviewRepository>(
