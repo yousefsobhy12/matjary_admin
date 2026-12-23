@@ -47,8 +47,15 @@ the build is in [docs/case-study.md](docs/case-study.md).
   delegate while active, so no Supabase call can happen; image
   upload is the one disabled action, explained in the UI.
 - Sidebar shell (Overview / Orders / Products / Offers / Shipping /
-  Customers), Arabic/English with RTL, light/dark themes in the Matjary
-  indigo identity, persisted language/theme preferences.
+  Customers), Arabic/English with RTL, persisted language/theme
+  preferences. Liquid-glass design system: light mode is a soft
+  indigo/amber aurora with frosted-glass sidebar, stat cards and
+  dialogs; dark mode is a navy neon-bento variant with indigo/cyan/
+  amber glows and neon status pills. Data tables stay near-solid for
+  readability, and backdrop blur is reserved for floating surfaces.
+  Typography is bundled (no runtime font fetching): IBM Plex Sans
+  Arabic for Arabic, Bricolage Grotesque for English, both subsetted
+  OFL assets under `assets/fonts/`.
 - Overview page with live numbers from the shared backend: sales today
   and this month (cancelled orders excluded), orders today, orders
   awaiting confirmation, a 14-day sales chart, order counts by status,

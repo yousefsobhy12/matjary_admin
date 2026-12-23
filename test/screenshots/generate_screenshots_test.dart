@@ -7,11 +7,11 @@
 ///     flutter test test/screenshots/generate_screenshots_test.dart \
 ///       --update-goldens --dart-define=GENERATE_SCREENSHOTS=true
 ///
-/// The images land in `docs/screenshots/` at 1440x900. Arabic text
-/// needs an Arabic font on the machine (Noto Sans Arabic under
-/// /usr/share/fonts on Linux); without it the shots still render,
-/// with fallback glyphs. The shots show the real layout and are
-/// not a substitute for looking at the dashboard in a browser.
+/// The images land in `docs/screenshots/` at 1440x900, rendered
+/// with the bundled IBM Plex Sans Arabic / Bricolage Grotesque
+/// fonts and the aurora backdrop, exactly as the app builds them.
+/// The shots show the real layout and are not a substitute for
+/// looking at the dashboard in a browser.
 library;
 
 import 'dart:io';
@@ -27,6 +27,7 @@ import 'package:matjary_admin/core/preferences/domain/app_settings.dart';
 import 'package:matjary_admin/core/preferences/domain/settings_repository.dart';
 import 'package:matjary_admin/core/preferences/presentation/settings_cubit.dart';
 import 'package:matjary_admin/core/theme/app_theme.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/auth/domain/repositories/auth_repository.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/get_current_profile.dart';
 import 'package:matjary_admin/features/auth/domain/usecases/sign_in.dart';
@@ -400,30 +401,19 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 
-  const noto = '/usr/share/fonts/truetype/noto';
-  // Widgets that build a bare TextStyle (filter chips) fall back to
-  // the default family, so register the Arabic faces under it too.
-  await load('Roboto', [
-    '$noto/NotoSans-Regular.ttf',
-    '$noto/NotoSans-Medium.ttf',
-    '$noto/NotoSans-SemiBold.ttf',
-    '$noto/NotoSans-Bold.ttf',
-    '$noto/NotoSansArabic-Regular.ttf',
-    '$noto/NotoSansArabic-Medium.ttf',
-    '$noto/NotoSansArabic-SemiBold.ttf',
-    '$noto/NotoSansArabic-Bold.ttf',
+  // The real bundled fonts, so shots match the shipped UI.
+  await load('IBMPlexSansArabic', [
+    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    'assets/fonts/IBMPlexSansArabic-Bold.ttf',
   ]);
-  await load('NotoSans', [
-    '$noto/NotoSans-Regular.ttf',
-    '$noto/NotoSans-Medium.ttf',
-    '$noto/NotoSans-SemiBold.ttf',
-    '$noto/NotoSans-Bold.ttf',
-  ]);
-  await load('NotoSansArabic', [
-    '$noto/NotoSansArabic-Regular.ttf',
-    '$noto/NotoSansArabic-Medium.ttf',
-    '$noto/NotoSansArabic-SemiBold.ttf',
-    '$noto/NotoSansArabic-Bold.ttf',
+  await load('BricolageGrotesque', [
+    'assets/fonts/BricolageGrotesque-Regular.ttf',
+    'assets/fonts/BricolageGrotesque-Medium.ttf',
+    'assets/fonts/BricolageGrotesque-SemiBold.ttf',
+    'assets/fonts/BricolageGrotesque-Bold.ttf',
+    'assets/fonts/BricolageGrotesque-ExtraBold.ttf',
   ]);
   try {
     final data = await rootBundle.load('fonts/MaterialIcons-Regular.otf');
@@ -483,7 +473,9 @@ void main() {
         ],
       );
 
-      final baseTheme = dark ? AppTheme.dark() : AppTheme.light();
+      final baseTheme = dark
+          ? AppTheme.dark(locale: locale)
+          : AppTheme.light(locale: locale);
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
@@ -499,28 +491,9 @@ void main() {
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
-            theme: baseTheme.copyWith(
-              navigationRailTheme: baseTheme.navigationRailTheme.copyWith(
-                selectedLabelTextStyle: baseTheme
-                    .navigationRailTheme
-                    .selectedLabelTextStyle
-                    ?.copyWith(
-                      fontFamily: 'NotoSans',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
-                unselectedLabelTextStyle: baseTheme
-                    .navigationRailTheme
-                    .unselectedLabelTextStyle
-                    ?.copyWith(
-                      fontFamily: 'NotoSans',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
-              ),
-              textTheme: baseTheme.textTheme.apply(
-                fontFamily: 'NotoSans',
-                fontFamilyFallback: const ['NotoSansArabic'],
-              ),
-            ),
+            theme: baseTheme,
+            builder: (context, child) =>
+                AuroraBackground(child: child ?? const SizedBox.shrink()),
             locale: locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
