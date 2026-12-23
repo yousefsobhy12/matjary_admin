@@ -1040,6 +1040,12 @@ abstract class AppLocalizations {
   /// **'× {count}'**
   String quantityShort(int count);
 
+  /// No description provided for @rememberMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me'**
+  String get rememberMe;
+
   /// No description provided for @refresh.
   ///
   /// In en, this message translates to:

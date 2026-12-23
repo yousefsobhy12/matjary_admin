@@ -22,6 +22,28 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  /// Default ON, matching the previous always-persistent session;
+  /// replaced by the saved choice once it loads.
+  bool _rememberMe = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _prefillRememberedLogin();
+  }
+
+  Future<void> _prefillRememberedLogin() async {
+    final remembered = await context.read<AuthCubit>().rememberedLogin();
+    if (!mounted) return;
+    setState(() {
+      _rememberMe = remembered.rememberMe;
+      final email = remembered.email;
+      if (email != null && _emailController.text.isEmpty) {
+        _emailController.text = email;
+      }
+    });
+  }
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -34,6 +56,7 @@ class _LoginPageState extends State<LoginPage> {
     context.read<AuthCubit>().signIn(
       email: _emailController.text,
       password: _passwordController.text,
+      rememberMe: _rememberMe,
     );
   }
 
@@ -137,6 +160,57 @@ class _LoginPageState extends State<LoginPage> {
                                   ? l10n.passwordRequired
                                   : null,
                               onFieldSubmitted: (_) => _submit(),
+                            ),
+                            const SizedBox(height: 8),
+                            InkWell(
+                              onTap: state.isSubmitting
+                                  ? null
+                                  : () => setState(
+                                      () => _rememberMe = !_rememberMe,
+                                    ),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: Checkbox(
+                                        value: _rememberMe,
+                                        onChanged: state.isSubmitting
+                                            ? null
+                                            : (value) => setState(
+                                                () =>
+                                                    _rememberMe = value ?? true,
+                                              ),
+                                        activeColor: colors.primary,
+                                        checkColor: colors.onPrimary,
+                                        side: BorderSide(
+                                          color: colors.glassBorder,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      l10n.rememberMe,
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                             if (failureText != null) ...[
                               const SizedBox(height: 16),

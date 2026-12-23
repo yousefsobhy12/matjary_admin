@@ -512,6 +512,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rememberMe => 'Remember me';
+
+  @override
   String get refresh => 'Refresh';
 
   @override
