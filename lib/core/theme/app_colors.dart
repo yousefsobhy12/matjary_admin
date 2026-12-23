@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Matjary color tokens, shared with the customer app so the dashboard
-/// reads as the same product: indigo primary, warm amber accent,
-/// blue-grey light background, deep navy dark background.
+/// Matjary color tokens: indigo primary, warm amber accent.
+/// Light mode is the liquid-glass direction (soft indigo/amber
+/// aurora, frosted surfaces); dark mode is the neon bento
+/// direction (navy-black, indigo/cyan/amber glows, dark glass).
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -19,6 +20,14 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.error,
     required this.onError,
     required this.outline,
+    required this.glass,
+    required this.glassBorder,
+    required this.panel,
+    required this.auroraIndigo,
+    required this.auroraAmber,
+    required this.auroraCyan,
+    required this.glow,
+    required this.cyan,
   });
 
   final Color background;
@@ -35,10 +44,34 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onError;
   final Color outline;
 
+  /// Translucent frosted-glass fill (sidebar, topbar, stat cards,
+  /// dialogs, auth card). Paired with a backdrop blur by
+  /// GlassSurface; never used for table rows.
+  final Color glass;
+
+  /// Hairline border on glass/panel surfaces.
+  final Color glassBorder;
+
+  /// Near-solid panel fill for data surfaces (tables, section
+  /// cards): readable first, glassy second.
+  final Color panel;
+
+  /// Aurora background wash colors (indigo / amber / cyan).
+  final Color auroraIndigo;
+  final Color auroraAmber;
+  final Color auroraCyan;
+
+  /// Colored shadow tint for selected/hero surfaces. Subtle in
+  /// light mode, neon in dark mode.
+  final Color glow;
+
+  /// Neon cyan accent (dark-mode shipped/chart highlights).
+  final Color cyan;
+
   static const light = AppColors(
-    background: Color(0xFFF2F5FA),
-    surface: Color(0xFFF7F9FC),
-    surfaceMuted: Color(0xFFE2EAF4),
+    background: Color(0xFFECEFF9),
+    surface: Color(0xFFFBFCFF),
+    surfaceMuted: Color(0xFFDCE3F2),
     primary: Color(0xFF5B4BD6),
     onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFF2A93B),
@@ -49,22 +82,38 @@ class AppColors extends ThemeExtension<AppColors> {
     error: Color(0xFFB3261E),
     onError: Color(0xFFFFFFFF),
     outline: Color(0xFF5F738C),
+    glass: Color(0x8CFFFFFF),
+    glassBorder: Color(0xB3FFFFFF),
+    panel: Color(0xD9FFFFFF),
+    auroraIndigo: Color(0xFF9D8FF5),
+    auroraAmber: Color(0xFFF6C177),
+    auroraCyan: Color(0xFF8FD8EC),
+    glow: Color(0xFF5B4BD6),
+    cyan: Color(0xFF0E7C9B),
   );
 
   static const dark = AppColors(
-    background: Color(0xFF0A1628),
-    surface: Color(0xFF12233C),
-    surfaceMuted: Color(0xFF1B3050),
+    background: Color(0xFF070B18),
+    surface: Color(0xFF121B33),
+    surfaceMuted: Color(0xFF22304F),
     primary: Color(0xFF9D8FF5),
     onPrimary: Color(0xFF17103A),
     accent: Color(0xFFF5B74D),
     onAccent: Color(0xFF33230A),
     textPrimary: Color(0xFFEAF1FB),
-    textSecondary: Color(0xFFA9BCD4),
+    textSecondary: Color(0xFFB7C6DE),
     textAccent: Color(0xFFB7ABFA),
     error: Color(0xFFFF8A80),
     onError: Color(0xFF2A0E0B),
     outline: Color(0xFF7C93B0),
+    glass: Color(0x148B7CF0),
+    glassBorder: Color(0x33FFFFFF),
+    panel: Color(0xE0121A30),
+    auroraIndigo: Color(0xFF4B3BC4),
+    auroraAmber: Color(0xFFB96A1B),
+    auroraCyan: Color(0xFF0E6E8C),
+    glow: Color(0xFF7C6CF0),
+    cyan: Color(0xFF38E1FF),
   );
 
   @override
@@ -82,6 +131,14 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? error,
     Color? onError,
     Color? outline,
+    Color? glass,
+    Color? glassBorder,
+    Color? panel,
+    Color? auroraIndigo,
+    Color? auroraAmber,
+    Color? auroraCyan,
+    Color? glow,
+    Color? cyan,
   }) {
     return AppColors(
       background: background ?? this.background,
@@ -97,6 +154,14 @@ class AppColors extends ThemeExtension<AppColors> {
       error: error ?? this.error,
       onError: onError ?? this.onError,
       outline: outline ?? this.outline,
+      glass: glass ?? this.glass,
+      glassBorder: glassBorder ?? this.glassBorder,
+      panel: panel ?? this.panel,
+      auroraIndigo: auroraIndigo ?? this.auroraIndigo,
+      auroraAmber: auroraAmber ?? this.auroraAmber,
+      auroraCyan: auroraCyan ?? this.auroraCyan,
+      glow: glow ?? this.glow,
+      cyan: cyan ?? this.cyan,
     );
   }
 
@@ -117,6 +182,14 @@ class AppColors extends ThemeExtension<AppColors> {
       error: Color.lerp(error, other.error, t)!,
       onError: Color.lerp(onError, other.onError, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
+      glass: Color.lerp(glass, other.glass, t)!,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
+      panel: Color.lerp(panel, other.panel, t)!,
+      auroraIndigo: Color.lerp(auroraIndigo, other.auroraIndigo, t)!,
+      auroraAmber: Color.lerp(auroraAmber, other.auroraAmber, t)!,
+      auroraCyan: Color.lerp(auroraCyan, other.auroraCyan, t)!,
+      glow: Color.lerp(glow, other.glow, t)!,
+      cyan: Color.lerp(cyan, other.cyan, t)!,
     );
   }
 }

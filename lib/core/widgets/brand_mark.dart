@@ -16,8 +16,21 @@ class BrandMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFF5B4BD6),
-        borderRadius: BorderRadius.circular(size * 0.22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF6D5DF0), Color(0xFF4636B8)],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: colors.glow.withValues(alpha: 0.45),
+            blurRadius: size * 0.35,
+            spreadRadius: -size * 0.06,
+            offset: Offset(0, size * 0.12),
+          ),
+        ],
       ),
       child: Stack(
         alignment: Alignment.center,

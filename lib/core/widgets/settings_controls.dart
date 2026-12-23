@@ -49,9 +49,9 @@ class SettingsControls extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: colors.surface,
+              color: colors.glass,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: colors.outline.withValues(alpha: 0.35)),
+              border: Border.all(color: colors.glassBorder),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(

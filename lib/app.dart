@@ -5,6 +5,7 @@ import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/preferences/domain/app_settings.dart';
 import 'package:matjary_admin/core/preferences/presentation/settings_cubit.dart';
 import 'package:matjary_admin/core/theme/app_theme.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
 
 class MatjaryAdminApp extends StatelessWidget {
@@ -31,8 +32,10 @@ class MatjaryAdminApp extends StatelessWidget {
           return MaterialApp.router(
             onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            theme: AppTheme.light(locale: settings.locale),
+            darkTheme: AppTheme.dark(locale: settings.locale),
+            builder: (context, child) =>
+                AuroraBackground(child: child ?? const SizedBox.shrink()),
             themeMode: settings.themeMode,
             locale: settings.locale,
             supportedLocales: AppLocalizations.supportedLocales,
