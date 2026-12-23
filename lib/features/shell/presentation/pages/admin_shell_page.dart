@@ -5,6 +5,7 @@ import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
 import 'package:matjary_admin/core/widgets/brand_mark.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/core/widgets/settings_controls.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:matjary_admin/features/auth/presentation/cubit/auth_state.dart';
@@ -44,88 +45,94 @@ class AdminShellPage extends StatelessWidget {
         return Scaffold(
           body: Row(
             children: [
-              NavigationRail(
-                extended: extended,
-                selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
-                onDestinationSelected: (index) =>
-                    context.go(AppRoutes.shellRoutes[index]),
-                leading: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const BrandMark(size: 40),
-                      if (extended) ...[
-                        const SizedBox(width: 12),
-                        Text(
-                          l10n.appTitle,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: colors.textPrimary,
-                              ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                trailing: Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Column(
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 0, 14),
+                child: GlassSurface(
+                  radius: 28,
+                  glow: Theme.of(context).brightness == Brightness.dark,
+                  child: NavigationRail(
+                    extended: extended,
+                    selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+                    onDestinationSelected: (index) =>
+                        context.go(AppRoutes.shellRoutes[index]),
+                    leading: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (extended && isDemo) ...[
+                          const BrandMark(size: 40),
+                          if (extended) ...[
+                            const SizedBox(width: 12),
                             Text(
-                              l10n.browseAsGuest,
-                              style: Theme.of(context).textTheme.bodyMedium
+                              l10n.appTitle,
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                     color: colors.textPrimary,
                                   ),
                             ),
-                            const SizedBox(height: 8),
                           ],
-                          if (extended && profile != null) ...[
-                            Text(
-                              profile.fullName ?? l10n.adminAccount,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textPrimary,
-                                  ),
-                            ),
-                            Text(
-                              profile.email,
-                              textDirection: TextDirection.ltr,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: colors.textSecondary),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                          const SettingsControls(compact: true),
-                          IconButton(
-                            tooltip: isDemo ? l10n.exitDemo : l10n.signOut,
-                            onPressed: () =>
-                                context.read<AuthCubit>().signOut(),
-                            icon: const Icon(Icons.logout),
-                          ),
                         ],
                       ),
                     ),
+                    trailing: Expanded(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (extended && isDemo) ...[
+                                Text(
+                                  l10n.browseAsGuest,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.textPrimary,
+                                      ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              if (extended && profile != null) ...[
+                                Text(
+                                  profile.fullName ?? l10n.adminAccount,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.textPrimary,
+                                      ),
+                                ),
+                                Text(
+                                  profile.email,
+                                  textDirection: TextDirection.ltr,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: colors.textSecondary),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              const SettingsControls(compact: true),
+                              IconButton(
+                                tooltip: isDemo ? l10n.exitDemo : l10n.signOut,
+                                onPressed: () =>
+                                    context.read<AuthCubit>().signOut(),
+                                icon: const Icon(Icons.logout),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    destinations: [
+                      for (final (icon, label) in destinations)
+                        NavigationRailDestination(
+                          icon: Icon(icon),
+                          label: Text(label),
+                        ),
+                    ],
                   ),
                 ),
-                destinations: [
-                  for (final (icon, label) in destinations)
-                    NavigationRailDestination(
-                      icon: Icon(icon),
-                      label: Text(label),
-                    ),
-                ],
               ),
-              VerticalDivider(width: 1, color: colors.surfaceMuted),
               Expanded(
                 child: Column(
                   children: [
@@ -151,13 +158,16 @@ class _DemoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    return Material(
-      color: colors.accent,
-      child: Padding(
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 18, 0),
+      child: GlassSurface(
+        radius: 999,
+        blur: 12,
+        borderColor: colors.accent.withValues(alpha: 0.55),
         padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
         child: Row(
           children: [
-            Icon(Icons.visibility_outlined, size: 18, color: colors.onAccent),
+            Icon(Icons.visibility_outlined, size: 18, color: colors.accent),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -165,8 +175,8 @@ class _DemoBanner extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.onAccent,
-                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -174,15 +184,18 @@ class _DemoBanner extends StatelessWidget {
               IconButton(
                 tooltip: l10n.exitDemo,
                 onPressed: () => context.read<AuthCubit>().signOut(),
-                icon: Icon(Icons.logout, size: 20, color: colors.onAccent),
+                icon: Icon(Icons.logout, size: 20, color: colors.textPrimary),
               )
             else
               TextButton.icon(
                 onPressed: () => context.read<AuthCubit>().signOut(),
-                icon: Icon(Icons.logout, size: 18, color: colors.onAccent),
+                icon: Icon(Icons.logout, size: 18, color: colors.textPrimary),
                 label: Text(
                   l10n.exitDemo,
-                  style: TextStyle(color: colors.onAccent),
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
           ],
