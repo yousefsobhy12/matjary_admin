@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'This online order has not been paid yet, so it cannot be confirmed from here. Confirmation arrives automatically once payment succeeds.'**
   String get awaitingPaymentNote;
 
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
   /// No description provided for @backToOrders.
   ///
   /// In en, this message translates to:

@@ -40,7 +40,9 @@ class CustomerDetailsPage extends StatelessWidget {
                           child: Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton.icon(
-                              onPressed: () => context.go(AppRoutes.customers),
+                              onPressed: () => Navigator.canPop(context)
+                                  ? Navigator.pop(context)
+                                  : context.go(AppRoutes.customers),
                               icon: const Icon(Icons.arrow_back),
                               label: Text(l10n.backToCustomers),
                             ),
@@ -200,14 +202,18 @@ class _DetailsContent extends StatelessWidget {
                 : constraints.maxWidth >= 560
                 ? 2
                 : 1;
-            return GridView.count(
-              crossAxisCount: columns,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: columns == 1 ? 3.4 : 1.9,
-              children: cards,
+            final cardWidth =
+                (constraints.maxWidth - 16 * (columns - 1)) / columns;
+            // Intrinsic card height, like the overview stat cards:
+            // a fixed grid aspect ratio clipped Arabic date/spend
+            // values in narrow windows (and under text scaling).
+            return Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                for (final card in cards)
+                  SizedBox(width: cardWidth, child: card),
+              ],
             );
           },
         ),
@@ -387,7 +393,7 @@ class _CustomerOrderRow extends StatelessWidget {
     );
 
     return InkWell(
-      onTap: () => context.go('${AppRoutes.orders}/${order.id}'),
+      onTap: () => context.push('${AppRoutes.orders}/${order.id}'),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),

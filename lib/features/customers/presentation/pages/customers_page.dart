@@ -333,7 +333,7 @@ class _CustomerRow extends StatelessWidget {
     );
 
     return InkWell(
-      onTap: () => context.go('${AppRoutes.customers}/${customer.id}'),
+      onTap: () => context.push('${AppRoutes.customers}/${customer.id}'),
       borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

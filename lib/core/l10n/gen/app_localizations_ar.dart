@@ -68,6 +68,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الطلب عبر الإنترنت ولم يُدفع بعد، لذلك لا يمكن تأكيده من هنا. سيصل التأكيد تلقائياً فور نجاح الدفع.';
 
   @override
+  String get back => 'عودة';
+
+  @override
   String get backToOrders => 'العودة إلى الطلبات';
 
   @override

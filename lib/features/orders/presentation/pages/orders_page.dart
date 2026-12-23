@@ -235,7 +235,7 @@ class _OrderRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
-      onTap: () => context.go('${AppRoutes.orders}/${order.id}'),
+      onTap: () => context.push('${AppRoutes.orders}/${order.id}'),
       borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

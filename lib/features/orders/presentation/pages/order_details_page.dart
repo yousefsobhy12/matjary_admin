@@ -61,9 +61,20 @@ class OrderDetailsPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextButton.icon(
-                      onPressed: () => context.go(AppRoutes.orders),
+                      // Orders are pushed from the orders list, the
+                      // overview and a customer's page alike, so back
+                      // returns to wherever the user came from. A
+                      // deep-linked order has no stack: fall back to
+                      // the orders list.
+                      onPressed: () => Navigator.canPop(context)
+                          ? Navigator.pop(context)
+                          : context.go(AppRoutes.orders),
                       icon: const Icon(Icons.arrow_back),
-                      label: Text(l10n.backToOrders),
+                      label: Text(
+                        Navigator.canPop(context)
+                            ? l10n.back
+                            : l10n.backToOrders,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     switch (state.status) {

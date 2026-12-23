@@ -68,6 +68,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This online order has not been paid yet, so it cannot be confirmed from here. Confirmation arrives automatically once payment succeeds.';
 
   @override
+  String get back => 'Back';
+
+  @override
   String get backToOrders => 'Back to orders';
 
   @override
