@@ -5,6 +5,14 @@ the Arabic/English/Spanish e-commerce app. The dashboard and the customer app
 share one Supabase backend, so together they form a single store package:
 customer app + store management.
 
+**Live demo:** https://yousefsobhy12.github.io/matjary_admin/ -- tap
+«تصفح كزائر» / "Browse as guest" on the sign-in screen to explore the
+whole dashboard with sample data, no account needed. The guest demo
+runs entirely in memory: it makes zero backend calls, every change
+(order status, product edits, promo codes, shipping fees) is local
+only, and exiting or reloading resets the sample data. Real store
+data still requires the admin account, protected by Postgres RLS.
+
 ## Screenshots
 
 Rendered from the real screens with sample data only -- no real
@@ -30,6 +38,14 @@ the build is in [docs/case-study.md](docs/case-study.md).
 - Admin sign-in with a route guard: signed-out visitors get the login
   screen, regular customer accounts get a clear not-authorized screen and
   never see the shell, and only an account flagged `is_admin` enters.
+  A guest demo mode («تصفح كزائر») opens the same shell on a shared
+  in-memory sample dataset -- consistent customers, orders, products,
+  promo codes and shipping rates across every section, with local
+  mutations (order flow with the same transition rules, product and
+  variant CRUD, promo and shipping edits) and a persistent
+  sample-data banner. Demo repositories wrap the real ones and never
+  delegate while active, so no Supabase call can happen; image
+  upload is the one disabled action, explained in the UI.
 - Sidebar shell (Overview / Orders / Products / Offers / Shipping /
   Customers), Arabic/English with RTL, light/dark themes in the Matjary
   indigo identity, persisted language/theme preferences.
@@ -212,7 +228,8 @@ URL and publishable key from repository Actions variables
 configuration, protected by RLS; never the service-role key).
 Hash-based routing means no SPA fallback rules are needed, and
 the login guard plus Postgres RLS are what protect the data --
-anyone can open the page, only the admin account gets in.
+anyone can open the page, only the admin account reaches real
+data, and guests get the in-memory demo described above.
 
 ## First admin bootstrap
 
