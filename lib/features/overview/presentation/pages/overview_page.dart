@@ -5,6 +5,7 @@ import 'package:matjary_admin/core/errors/failures.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/router/route_guard.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/overview/domain/entities/overview_stats.dart';
 import 'package:matjary_admin/features/overview/presentation/cubit/overview_cubit.dart';
 import 'package:matjary_admin/features/overview/presentation/cubit/overview_state.dart';
@@ -26,7 +27,9 @@ class OverviewPage extends StatelessWidget {
       body: BlocBuilder<OverviewCubit, OverviewState>(
         builder: (context, state) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 640 ? 18 : 32,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
@@ -76,10 +79,7 @@ class OverviewPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     switch (state.status) {
-                      OverviewStatus.loading => const Padding(
-                        padding: EdgeInsets.only(top: 80),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      OverviewStatus.loading => const LoadingState(),
                       OverviewStatus.failure => _OverviewError(
                         failure: state.failure,
                       ),
@@ -106,8 +106,6 @@ class _OverviewError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
     final message = switch (failure) {
       NetworkFailure() => l10n.networkError,
       NotConfiguredFailure() => l10n.notConfiguredError,
@@ -121,27 +119,10 @@ class _OverviewError extends StatelessWidget {
       _ => l10n.overviewLoadError,
     };
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 80),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: colors.textPrimary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<OverviewCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: message,
+      retryLabel: l10n.retry,
+      onRetry: () => context.read<OverviewCubit>().load(),
     );
   }
 }
@@ -172,6 +153,10 @@ class _OverviewContent extends StatelessWidget {
                 icon: Icons.today_outlined,
                 label: l10n.salesToday,
                 value: formatMoney(context, stats.salesToday),
+                hero: true,
+                sparklineValues: [
+                  for (final day in stats.dailySales) day.total,
+                ],
               ),
               StatCard(
                 icon: Icons.calendar_month_outlined,

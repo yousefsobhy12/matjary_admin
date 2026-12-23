@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:matjary_admin/core/l10n/gen/app_localizations.dart';
 import 'package:matjary_admin/core/theme/app_colors.dart';
+import 'package:matjary_admin/core/widgets/glass.dart';
 import 'package:matjary_admin/features/overview/domain/entities/overview_stats.dart';
 
 /// Western digits with thousands separators, as in the Matjary app,
@@ -26,12 +27,15 @@ String orderStatusLabel(AppLocalizations l10n, OrderStatus status) {
 
 Color orderStatusColor(BuildContext context, OrderStatus status) {
   final colors = context.colors;
+  final dark = Theme.of(context).brightness == Brightness.dark;
   return switch (status) {
     OrderStatus.pending => colors.accent,
     OrderStatus.confirmed => colors.primary,
-    OrderStatus.preparing => const Color(0xFF2E7FC2),
-    OrderStatus.shipped => const Color(0xFF0E9594),
-    OrderStatus.delivered => const Color(0xFF2E9E5B),
+    OrderStatus.preparing =>
+      dark ? const Color(0xFF4DB8FF) : const Color(0xFF2E7FC2),
+    OrderStatus.shipped => dark ? colors.cyan : const Color(0xFF0E9594),
+    OrderStatus.delivered =>
+      dark ? const Color(0xFF3DFF8F) : const Color(0xFF2E9E5B),
     OrderStatus.cancelled => colors.error,
   };
 }
@@ -55,21 +59,36 @@ class SectionCard extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.surfaceMuted),
-      ),
+      padding: const EdgeInsets.all(22),
+      decoration: panelDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [colors.primary, colors.accent],
+                  ),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 4),
@@ -87,6 +106,9 @@ class SectionCard extends StatelessWidget {
 }
 
 /// One headline number (sales today, orders today, ...).
+/// Glass card with hover lift and count-up value; the [hero]
+/// variant is the solid indigo bento tile with a sparkline of
+/// the real daily series.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
@@ -94,6 +116,8 @@ class StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.highlight = false,
+    this.hero = false,
+    this.sparklineValues,
   });
 
   final IconData icon;
@@ -103,51 +127,123 @@ class StatCard extends StatelessWidget {
   /// Draws attention (e.g. orders waiting for confirmation).
   final bool highlight;
 
+  /// Solid indigo hero tile (overview sales today).
+  final bool hero;
+
+  /// Real series for the hero sparkline; null hides it.
+  final List<double>? sparklineValues;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: highlight ? colors.accent : colors.surfaceMuted,
-          width: highlight ? 1.5 : 1,
-        ),
-      ),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final onHero = hero;
+    final labelColor = onHero
+        ? Colors.white.withValues(alpha: 0.85)
+        : colors.textSecondary;
+    final valueColor = onHero ? Colors.white : colors.textPrimary;
+
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 127),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: highlight ? colors.accent : colors.textAccent,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: onHero
+                      ? Colors.white.withValues(alpha: 0.18)
+                      : (highlight ? colors.accent : colors.primary).withValues(
+                          alpha: dark ? 0.22 : 0.12,
+                        ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: onHero
+                        ? Colors.white.withValues(alpha: 0.35)
+                        : (highlight ? colors.accent : colors.primary)
+                              .withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Icon(
+                  icon,
+                  size: 19,
+                  color: onHero
+                      ? Colors.white
+                      : highlight
+                      ? colors.accent
+                      : colors.textAccent,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   label,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: colors.textSecondary,
+                    color: labelColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 14),
+          CountUpText(
             value,
             style: textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
-              color: colors.textPrimary,
+              color: valueColor,
             ),
           ),
+          if (sparklineValues != null) ...[
+            const SizedBox(height: 10),
+            Sparkline(
+              values: sparklineValues!,
+              color: onHero ? colors.accent : colors.primary,
+              height: 34,
+            ),
+          ],
         ],
+      ),
+    );
+
+    if (hero) {
+      return HoverLift(
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: dark
+                  ? const [Color(0xFF6D5DF0), Color(0xFF3D2FA8)]
+                  : const [Color(0xFF6D5DF0), Color(0xFF4636B8)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: dark ? 0.35 : 0.45),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.glow.withValues(alpha: dark ? 0.55 : 0.35),
+                blurRadius: 32,
+                spreadRadius: -6,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          child: content,
+        ),
+      );
+    }
+    return HoverLift(
+      child: GlassSurface(
+        padding: const EdgeInsets.all(20),
+        glow: highlight,
+        borderColor: highlight ? colors.accent.withValues(alpha: 0.65) : null,
+        child: content,
       ),
     );
   }
@@ -204,12 +300,38 @@ class SalesChart extends StatelessWidget {
                               ? 4
                               : math.max(4, 120 * day.total / maxTotal),
                           decoration: BoxDecoration(
-                            color: day.total == 0
-                                ? colors.surfaceMuted
-                                : colors.primary,
+                            color: day.total == 0 ? colors.surfaceMuted : null,
+                            gradient: day.total == 0
+                                ? null
+                                : LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      colors.primary,
+                                      Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? colors.cyan
+                                          : colors.accent,
+                                    ],
+                                  ),
                             borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(6),
+                              top: Radius.circular(7),
                             ),
+                            boxShadow: day.total == 0
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: colors.glow.withValues(
+                                        alpha:
+                                            Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? 0.45
+                                            : 0.18,
+                                      ),
+                                      blurRadius: 12,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
                           ),
                         ),
                       ),
@@ -316,9 +438,9 @@ class LatestOrdersList extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
 
     if (orders.isEmpty) {
-      return Text(
-        l10n.noOrdersYet,
-        style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+      return EmptyState(
+        icon: Icons.receipt_long_outlined,
+        message: l10n.noOrdersYet,
       );
     }
 
@@ -386,18 +508,9 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = orderStatusColor(context, status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        orderStatusLabel(l10n, status),
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: color, fontWeight: FontWeight.w700),
-      ),
+    return StatusPill(
+      label: orderStatusLabel(l10n, status),
+      color: orderStatusColor(context, status),
     );
   }
 }
